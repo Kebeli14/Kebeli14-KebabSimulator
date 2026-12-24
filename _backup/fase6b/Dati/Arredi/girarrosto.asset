@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d12ac881e4664c24985dccd0841ed301, type: 3}
+  m_Name: girarrosto
+  m_EditorClassIdentifier: Assembly-CSharp::Arredo
+  codice: girarrosto
+  nome: Girarrosto
+  icona: {fileID: 2800000, guid: a9d3c9d5d8178ce4397524993536382c, type: 3}
+  prezzo: 45000
+  fascino: 5
+  prefab: {fileID: 727667212655265497, guid: 1dd6227ae1b0c954da0fc8abd8a738a5, type: 3}
+  colori:
+  - {r: 0.62, g: 0.64, b: 0.66, a: 1}
+  - {r: 0.72, g: 0.14, b: 0.12, a: 1}
+  - {r: 0.15, g: 0.15, b: 0.17, a: 1}

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7e053b20e84e142a0e2177dfb94343, type: 3}
+  m_Name: piastrelle
+  m_EditorClassIdentifier: Assembly-CSharp::Finitura
+  codice: piastrelle
+  nome: Piastrelle grigie
+  tipo: 1
+  icona: {fileID: 2800000, guid: d6b4e7b5ecbe38b4293c355b1c7ca09a, type: 3}
+  materiale: {fileID: 2100000, guid: 4938b6c1cf6a97f4cbd313dfebd3ae6a, type: 2}
+  metriPerRipetizione: 1
+  prezzoAlMetro: 60
+  rovinata: 0

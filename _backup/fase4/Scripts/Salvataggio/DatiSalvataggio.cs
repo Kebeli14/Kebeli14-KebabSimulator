@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>Tutto ciò che finisce nel file di salvataggio.</summary>
+[Serializable]
+public class DatiSalvataggio
+{
+    /// <summary>Da aumentare quando il formato cambia in modo incompatibile.</summary>
+    public const int VersioneCorrente = 2;
+
+    // Resta 0 se il file non la contiene: così un file estraneo viene riconosciuto
+    public int versione;
+
+    // I salvataggi più vecchi non hanno questi campi: restano i valori iniziali
+    public int giorno = 1;
+    public int centesimi;
+    public int speseDaRiepilogare;
+
+    public Vector3 posizioneGiocatore;
+    public float rotazioneCorpo;
+    public float rotazioneTesta;
+
+    public List<DatiOggetto> oggetti = new List<DatiOggetto>();
+    public List<DatiGirarrosto> girarrosti = new List<DatiGirarrosto>();
+    public List<DatiPostazione> postazioni = new List<DatiPostazione>();
+    public List<DatiConsegna> consegne = new List<DatiConsegna>();
+
+    /// <summary>Oggetti presenti nella scena di partenza che il giocatore ha eliminato.</summary>
+    public List<string> idEliminati = new List<string>();
+}
+
+/// <summary>Stato salvato di un singolo oggetto raccoglibile.</summary>
+[Serializable]
+public class DatiOggetto
+{
+    public string id;
+    public Vector3 posizione;
+    public Quaternion rotazione;
+
+    // Servono a ricreare l'oggetto se non è già nella scena
+    public string tipo;
+    public bool creatoInGioco;
+
+    // Usati solo dai kebab
+    public List<string> ingredienti = new List<string>();
+    public float cotturaCarne;
+    public bool incartato;
+
+    // Usati solo dalle scatole
+    public string prodotto;
+    public int quantita;
+}
+
+/// <summary>Scorta rimasta in una postazione.</summary>
+[Serializable]
+public class DatiPostazione
+{
+    public string id;
+    public int quantita;
+}
+
+/// <summary>Merce pagata ma non ancora arrivata.</summary>
+[Serializable]
+public class DatiConsegna
+{
+    public string prodotto;
+    public int scatole;
+    public float secondi;
+}
+
+/// <summary>Stato salvato di un girarrosto.</summary>
+[Serializable]
+public class DatiGirarrosto
+{
+    public string id;
+    public float cottura;
+    public int porzioniRimaste;
+    public int porzioniNelloStrato;
+}

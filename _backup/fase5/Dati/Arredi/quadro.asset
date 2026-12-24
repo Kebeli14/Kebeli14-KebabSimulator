@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d12ac881e4664c24985dccd0841ed301, type: 3}
+  m_Name: quadro
+  m_EditorClassIdentifier: Assembly-CSharp::Arredo
+  codice: quadro
+  nome: Quadro
+  prezzo: 2000
+  prefab: {fileID: 4028649698760026913, guid: 38967e3e78b54164e93749823afb7fd8, type: 3}
+  colori:
+  - {r: 0.86, g: 0.55, b: 0.25, a: 1}
+  - {r: 0.25, g: 0.45, b: 0.6, a: 1}
+  - {r: 0.55, g: 0.25, b: 0.35, a: 1}
+  - {r: 0.35, g: 0.5, b: 0.3, a: 1}

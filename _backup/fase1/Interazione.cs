@@ -1,0 +1,142 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// Va sulla telecamera del giocatore. Cerca con un raggio l'oggetto al centro
+/// dello schermo e gestisce il tasto E: interagire, raccogliere, posare.
+/// </summary>
+public class Interazione : MonoBehaviour
+{
+    [Header("Impostazioni")]
+    public float distanzaMassima = 3f;
+    public Transform puntoMano;
+
+    [Header("Posa degli oggetti")]
+    [Tooltip("Fin dove si può appoggiare un oggetto su una superficie.")]
+    [SerializeField] private float distanzaPosa = 2f;
+
+    [Tooltip("Se davanti non c'è nulla, l'oggetto cade a questa distanza.")]
+    [SerializeField] private float distanzaCaduta = 1f;
+
+    // Piccolo spazio lasciato tra l'oggetto posato e la superficie
+    private const float Margine = 0.01f;
+
+    private OggettoRaccoglibile oggettoInMano;
+    private IInteragibile bersaglio;
+    private Transform giocatore;
+    private readonly Collider[] sovrapposti = new Collider[16];
+
+    public bool HaOggettoInMano => oggettoInMano != null;
+    public OggettoRaccoglibile OggettoInMano => oggettoInMano;
+
+    /// <summary>Testo da mostrare sotto il mirino (vuoto se non c'è nulla da fare).</summary>
+    public string SuggerimentoAttuale { get; private set; } = "";
+
+    /// <summary>Avvisa l'interfaccia quando il suggerimento cambia.</summary>
+    public event Action<string> SuggerimentoCambiato;
+
+    private void Awake()
+    {
+        CharacterController controller = GetComponentInParent<CharacterController>();
+        giocatore = controller != null ? controller.transform : transform;
+    }
+
+    private void Update()
+    {
+        CercaBersaglio();
+
+        // Con il cursore libero (dopo ESC) il gioco non riceve comandi
+        if (Cursor.lockState == CursorLockMode.Locked && InputGioco.InteragisciPremuto)
+        {
+            if (bersaglio != null) bersaglio.Interagisci(this);
+            else if (HaOggettoInMano) PosaOggetto();
+
+            CercaBersaglio(); // Aggiorna subito il testo dopo l'azione
+        }
+
+        AggiornaSuggerimento();
+    }
+
+    private void CercaBersaglio()
+    {
+        bersaglio = null;
+
+        Ray raggio = new Ray(transform.position, transform.forward);
+        if (Physics.Raycast(raggio, out RaycastHit colpito, distanzaMassima,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            IInteragibile trovato = colpito.collider.GetComponentInParent<IInteragibile>();
+            if (trovato != null && trovato.PuoInteragire(this)) bersaglio = trovato;
+        }
+    }
+
+    private void AggiornaSuggerimento()
+    {
+        string testo = "";
+        if (bersaglio != null) testo = "[E] " + bersaglio.Suggerimento;
+        else if (HaOggettoInMano) testo = "[E] Posa " + oggettoInMano.Nome;
+
+        if (testo == SuggerimentoAttuale) return;
+        SuggerimentoAttuale = testo;
+        SuggerimentoCambiato?.Invoke(testo);
+    }
+
+    /// <summary>Prende in mano un oggetto, se la mano è libera.</summary>
+    public void Prendi(OggettoRaccoglibile oggetto)
+    {
+        if (HaOggettoInMano || oggetto == null) return;
+
+        if (puntoMano == null)
+        {
+            Debug.LogError("Interazione: assegna 'Punto Mano' nell'Inspector.", this);
+            return;
+        }
+
+        oggettoInMano = oggetto;
+        oggetto.AttaccaA(this, puntoMano);
+    }
+
+    /// <summary>Dimentica l'oggetto in mano senza posarlo (usato dal caricamento).</summary>
+    public void SvuotaMano() => oggettoInMano = null;
+
+    private void PosaOggetto()
+    {
+        // L'oggetto resta dritto e segue solo la direzione orizzontale del giocatore
+        Quaternion rotazione = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+        Bounds ingombro = oggettoInMano.CalcolaIngombro();
+
+        // Fa scorrere una scatola grande come l'oggetto: si ferma prima di entrare in un muro
+        float distanza = distanzaCaduta;
+        if (Physics.BoxCast(transform.position, ingombro.extents, transform.forward, out RaycastHit colpito,
+                rotazione, distanzaPosa, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            distanza = Mathf.Max(0f, colpito.distance - Margine);
+        }
+
+        Vector3 centro = transform.position + transform.forward * distanza;
+
+        if (!SpazioLibero(centro, ingombro.extents, rotazione))
+        {
+            Notifiche.Mostra("Non c'è spazio per posarlo qui");
+            return;
+        }
+
+        OggettoRaccoglibile oggetto = oggettoInMano;
+        oggettoInMano = null;
+        oggetto.Rilascia(centro - rotazione * ingombro.center, rotazione);
+    }
+
+    private bool SpazioLibero(Vector3 centro, Vector3 mezzaMisura, Quaternion rotazione)
+    {
+        int quanti = Physics.OverlapBoxNonAlloc(centro, mezzaMisura * 0.95f, sovrapposti, rotazione,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+        for (int i = 0; i < quanti; i++)
+        {
+            // Il corpo del giocatore non conta come ostacolo
+            if (!sovrapposti[i].transform.IsChildOf(giocatore)) return false;
+        }
+
+        return true;
+    }
+}

@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using Random = UnityEngine.Random;
+
+/// <summary>Fa arrivare i clienti dalla strada, tiene in ordine la fila e registra le consegne.</summary>
+public class GestoreClienti : MonoBehaviour
+{
+    [Header("Collegamenti")]
+    [SerializeField] private Cliente prefabCliente;
+    [SerializeField] private Catalogo catalogo;
+
+    [Tooltip("Dove sta il primo della fila. La freccia blu deve guardare il bancone.")]
+    [SerializeField] private Transform puntoBancone;
+
+    [Tooltip("Punti della strada da cui i clienti arrivano e dove tornano.")]
+    [SerializeField] private Transform[] puntiStrada;
+
+    [Header("Fila")]
+    [SerializeField, Min(1)] private int postiInFila = 5;
+    [SerializeField] private float distanzaInFila = 0.9f;
+
+    [Header("Arrivi (secondi tra un cliente e l'altro)")]
+    [SerializeField] private float intervalloNormale = 35f;
+    [SerializeField] private float intervalloPunta = 20f;
+
+    [Header("Ordini")]
+    [SerializeField, Range(0f, 1f)] private float probabilitaDoppiaCarne = 0.15f;
+
+    private readonly List<Cliente> fila = new List<Cliente>();
+    private readonly List<Cliente> tutti = new List<Cliente>();
+    private float prossimoArrivo;
+
+    public event Action<Valutazione> ClienteServito;
+    public event Action ClientePerso;
+
+    public bool FilaVuota => fila.Count == 0;
+
+    /// <summary>Clienti già arrivati in fila, senza contare chi sta ancora camminando.</summary>
+    public int InFila
+    {
+        get
+        {
+            int quanti = 0;
+            foreach (Cliente c in fila)
+            {
+                if (c.EInCoda) quanti++;
+            }
+            return quanti;
+        }
+    }
+
+    /// <summary>Vero se c'è almeno un cliente in scena, compresi quelli che stanno uscendo.</summary>
+    public bool CiSonoClienti => tutti.Exists(c => c != null);
+
+    public Cliente PrimoDellaFila => fila.Count > 0 ? fila[0] : null;
+
+    /// <summary>Il primo cliente arriva poco dopo l'apertura.</summary>
+    public void IniziaGiornata() => prossimoArrivo = 3f;
+
+    /// <summary>Chiamato a ogni frame mentre il locale è aperto.</summary>
+    public void FaiEntrare(bool oraDiPunta)
+    {
+        prossimoArrivo -= Time.deltaTime;
+        if (prossimoArrivo > 0f) return;
+
+        // Un po' di variazione, così gli arrivi non sembrano a orologio
+        prossimoArrivo = (oraDiPunta ? intervalloPunta : intervalloNormale) * Random.Range(0.7f, 1.3f);
+        if (fila.Count < postiInFila) CreaCliente();
+    }
+
+    private void CreaCliente()
+    {
+        if (!NavMesh.SamplePosition(PuntoStradaCasuale(), out NavMeshHit punto, 2f, NavMesh.AllAreas))
+        {
+            Debug.LogError("GestoreClienti: il punto di arrivo non è sul pavimento calpestabile.", this);
+            return;
+        }
+
+        Cliente cliente = Instantiate(prefabCliente, punto.position, Quaternion.identity);
+        cliente.name = "Cliente";
+        cliente.Prepara(this, OrdineCasuale());
+
+        tutti.RemoveAll(c => c == null); // Toglie chi è già uscito
+        tutti.Add(cliente);
+        fila.Add(cliente);
+        AggiornaFila();
+    }
+
+    private Ordine OrdineCasuale()
+    {
+        List<Ingrediente> scelti = new List<Ingrediente>();
+        List<Ingrediente> contorni = new List<Ingrediente>();
+
+        foreach (Ingrediente i in catalogo.ingredienti)
+        {
+            if (!i.usaCottura)
+            {
+                contorni.Add(i);
+                continue;
+            }
+
+            scelti.Add(i);
+            if (Random.value < probabilitaDoppiaCarne) scelti.Add(i);
+        }
+
+        // Da uno a quattro contorni diversi
+        int quanti = Mathf.Min(Random.Range(1, 5), contorni.Count);
+        for (int n = 0; n < quanti; n++)
+        {
+            int indice = Random.Range(0, contorni.Count);
+            scelti.Add(contorni[indice]);
+            contorni.RemoveAt(indice);
+        }
+
+        return new Ordine(scelti);
+    }
+
+    private void AggiornaFila()
+    {
+        for (int i = 0; i < fila.Count; i++)
+        {
+            Vector3 posto = puntoBancone.position - puntoBancone.forward * (distanzaInFila * i);
+            fila[i].VaiAlPosto(posto, puntoBancone.rotation, i);
+        }
+    }
+
+    private Vector3 PuntoStradaCasuale() => puntiStrada[Random.Range(0, puntiStrada.Length)].position;
+
+    // ---------- Uscite ----------
+
+    public void Consegna(Cliente cliente, Valutazione v)
+    {
+        if (v.rifiutato)
+        {
+            PerdiCliente(cliente, "Il cliente ha rifiutato il kebab");
+            return;
+        }
+
+        string testo = v.punteggio >= 0.95f ? "Perfetto! " : v.punteggio >= 0.7f ? "Buono. " : "Mah... ";
+        testo += "+" + Euro.Formatta(v.pagamento);
+        if (v.mancia > 0) testo += " (mancia " + Euro.Formatta(v.mancia) + ")";
+        Notifiche.Mostra(testo);
+
+        MandaVia(cliente);
+        ClienteServito?.Invoke(v);
+    }
+
+    public void PerdiCliente(Cliente cliente, string motivo)
+    {
+        Notifiche.Mostra(motivo);
+        MandaVia(cliente);
+        ClientePerso?.Invoke();
+    }
+
+    private void MandaVia(Cliente cliente)
+    {
+        fila.Remove(cliente);
+        cliente.Esci(PuntoStradaCasuale());
+        AggiornaFila();
+    }
+
+    /// <summary>Elimina subito tutti i clienti (usato dal caricamento).</summary>
+    public void RimuoviTutti()
+    {
+        foreach (Cliente c in tutti)
+        {
+            if (c != null) Destroy(c.gameObject);
+        }
+        tutti.Clear();
+        fila.Clear();
+    }
+}

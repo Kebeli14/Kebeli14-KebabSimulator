@@ -1,0 +1,56 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>Tutto ciò che finisce nel file di salvataggio.</summary>
+[Serializable]
+public class DatiSalvataggio
+{
+    /// <summary>Da aumentare quando il formato cambia in modo incompatibile.</summary>
+    public const int VersioneCorrente = 2;
+
+    // Resta 0 se il file non la contiene: così un file estraneo viene riconosciuto
+    public int versione;
+
+    // I salvataggi più vecchi non hanno questi due campi: restano i valori iniziali
+    public int giorno = 1;
+    public int centesimi;
+
+    public Vector3 posizioneGiocatore;
+    public float rotazioneCorpo;
+    public float rotazioneTesta;
+
+    public List<DatiOggetto> oggetti = new List<DatiOggetto>();
+    public List<DatiGirarrosto> girarrosti = new List<DatiGirarrosto>();
+
+    /// <summary>Oggetti presenti nella scena di partenza che il giocatore ha eliminato.</summary>
+    public List<string> idEliminati = new List<string>();
+}
+
+/// <summary>Stato salvato di un singolo oggetto raccoglibile.</summary>
+[Serializable]
+public class DatiOggetto
+{
+    public string id;
+    public Vector3 posizione;
+    public Quaternion rotazione;
+
+    // Servono a ricreare l'oggetto se non è già nella scena
+    public string tipo;
+    public bool creatoInGioco;
+
+    // Usati solo dai kebab
+    public List<string> ingredienti = new List<string>();
+    public float cotturaCarne;
+    public bool incartato;
+}
+
+/// <summary>Stato salvato di un girarrosto.</summary>
+[Serializable]
+public class DatiGirarrosto
+{
+    public string id;
+    public float cottura;
+    public int porzioniRimaste;
+    public int porzioniNelloStrato;
+}

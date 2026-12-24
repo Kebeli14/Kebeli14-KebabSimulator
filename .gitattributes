@@ -1,0 +1,20 @@
+* text=auto
+
+# File di testo di Unity: sempre con lo stesso a capo
+*.cs text
+*.meta text eol=lf
+*.unity text eol=lf
+*.prefab text eol=lf
+*.asset text=auto eol=lf
+*.mat text eol=lf
+
+# File binari
+*.png binary
+*.jpg binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.fbx binary
+*.ttf binary
+*.zip binary
+*.dll binary

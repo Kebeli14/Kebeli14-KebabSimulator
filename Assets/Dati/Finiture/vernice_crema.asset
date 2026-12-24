@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7e053b20e84e142a0e2177dfb94343, type: 3}
+  m_Name: vernice_crema
+  m_EditorClassIdentifier: Assembly-CSharp::Finitura
+  codice: vernice_crema
+  nome: Vernice crema
+  tipo: 0
+  icona: {fileID: 2800000, guid: 7285f2b3a7bcf9b4380083e62c4221e6, type: 3}
+  materiale: {fileID: 2100000, guid: 27cbb9c0faeb47947b4bcb9e7c07f863, type: 2}
+  metriPerRipetizione: 3
+  prezzoAlMetro: 60
+  rovinata: 0

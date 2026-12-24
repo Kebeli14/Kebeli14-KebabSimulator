@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d12ac881e4664c24985dccd0841ed301, type: 3}
+  m_Name: bancone
+  m_EditorClassIdentifier: Assembly-CSharp::Arredo
+  codice: bancone
+  nome: Bancone
+  icona: {fileID: 2800000, guid: f7d8292f699b417439122fa6a5fbf2ac, type: 3}
+  prezzo: 12000
+  prefab: {fileID: 9081575042279438394, guid: 1a53548bf822e0c4799b84e593c419e8, type: 3}
+  colori:
+  - {r: 0.72, g: 0.14, b: 0.12, a: 1}
+  - {r: 0.13, g: 0.4, b: 0.28, a: 1}
+  - {r: 0.16, g: 0.3, b: 0.52, a: 1}
+  - {r: 0.88, g: 0.62, b: 0.14, a: 1}
+  - {r: 0.92, g: 0.9, b: 0.86, a: 1}
+  - {r: 0.15, g: 0.15, b: 0.17, a: 1}

@@ -1,0 +1,49 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+
+/// <summary>
+/// Calcola all'avvio dove i clienti possono camminare, partendo dai collider della scena.
+/// Dopo aver spostato dei mobili basta chiamare Ricostruisci().
+/// </summary>
+[DefaultExecutionOrder(-50)] // Prima che arrivi qualsiasi cliente
+public class NavigazioneLocale : MonoBehaviour
+{
+    [Tooltip("Area considerata, centrata su questo oggetto.")]
+    [SerializeField] private Vector3 dimensioneArea = new Vector3(40f, 10f, 40f);
+
+    [Tooltip("Spazio lasciato tra i clienti e gli ostacoli.")]
+    [SerializeField] private float raggioCliente = 0.3f;
+
+    private NavMeshDataInstance navMesh;
+
+    private void Awake() => Ricostruisci();
+    private void OnDestroy() => navMesh.Remove();
+
+    public void Ricostruisci()
+    {
+        Bounds area = new Bounds(transform.position, dimensioneArea);
+        List<NavMeshBuildSource> sorgenti = new List<NavMeshBuildSource>();
+        NavMeshBuilder.CollectSources(area, Physics.DefaultRaycastLayers, NavMeshCollectGeometry.PhysicsColliders,
+            0, new List<NavMeshBuildMarkup>(), sorgenti);
+
+        // Ciò che si muove non deve lasciare buchi nel pavimento
+        sorgenti.RemoveAll(s => SiMuove(s.component));
+
+        NavMeshBuildSettings impostazioni = NavMesh.GetSettingsByIndex(0);
+        impostazioni.agentRadius = raggioCliente;
+        impostazioni.agentHeight = 1.8f;
+        impostazioni.agentClimb = 0.2f;
+
+        NavMeshData dati = NavMeshBuilder.BuildNavMeshData(impostazioni, sorgenti, area, Vector3.zero, Quaternion.identity);
+        navMesh.Remove();
+        navMesh = NavMesh.AddNavMeshData(dati);
+    }
+
+    private static bool SiMuove(Component c)
+    {
+        return c != null && (c.GetComponentInParent<CharacterController>() != null
+                             || c.GetComponentInParent<OggettoRaccoglibile>() != null
+                             || c.GetComponentInParent<Cliente>() != null);
+    }
+}

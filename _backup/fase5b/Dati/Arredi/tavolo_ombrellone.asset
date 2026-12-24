@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d12ac881e4664c24985dccd0841ed301, type: 3}
+  m_Name: tavolo_ombrellone
+  m_EditorClassIdentifier: Assembly-CSharp::Arredo
+  codice: tavolo_ombrellone
+  nome: Tavolo con ombrellone
+  icona: {fileID: 2800000, guid: b5b72ae3e2b9e74499fc4c590391d40b, type: 3}
+  prezzo: 11000
+  prefab: {fileID: 4298519965455480480, guid: 5eced47dad1e63848a577875a4dc6c28, type: 3}
+  colori:
+  - {r: 0.72, g: 0.14, b: 0.12, a: 1}
+  - {r: 0.13, g: 0.4, b: 0.28, a: 1}
+  - {r: 0.16, g: 0.3, b: 0.52, a: 1}
+  - {r: 0.88, g: 0.62, b: 0.14, a: 1}
+  - {r: 0.92, g: 0.9, b: 0.86, a: 1}
+  - {r: 0.15, g: 0.15, b: 0.17, a: 1}

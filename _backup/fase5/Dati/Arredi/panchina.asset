@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d12ac881e4664c24985dccd0841ed301, type: 3}
+  m_Name: panchina
+  m_EditorClassIdentifier: Assembly-CSharp::Arredo
+  codice: panchina
+  nome: Panchina da giardino
+  prezzo: 6000
+  prefab: {fileID: 9114473018171764583, guid: 7764395245c3bea46a288f7d67707ec7, type: 3}
+  colori:
+  - {r: 0.55, g: 0.37, b: 0.22, a: 1}
+  - {r: 0.78, g: 0.6, b: 0.4, a: 1}
+  - {r: 0.28, g: 0.18, b: 0.12, a: 1}
+  - {r: 0.92, g: 0.9, b: 0.86, a: 1}
+  - {r: 0.13, g: 0.14, b: 0.15, a: 1}

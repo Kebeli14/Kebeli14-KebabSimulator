@@ -1,7 +1,8 @@
 using UnityEngine;
 
+/// <summary>Movimento e visuale in prima persona.</summary>
 [RequireComponent(typeof(CharacterController))]
-public class PlayerMovement : MonoBehaviour
+public class PlayerMovement : MonoBehaviour, ISalvabile
 {
     [Header("Movimento")]
     public float speed = 5f;
@@ -13,51 +14,91 @@ public class PlayerMovement : MonoBehaviour
 
     private CharacterController controller;
     private float verticalVelocity;
-    private float xRotation = 0f;
+    private float xRotation;
 
-    void Start()
+    private const float DistanzaPassi = 1.7f; // Metri tra un passo e l'altro
+    private float metriDalPasso;
+
+    private void Awake() => controller = GetComponent<CharacterController>();
+
+    private void OnEnable() => GestoreSalvataggio.Registra(this);
+    private void OnDisable() => GestoreSalvataggio.Rimuovi(this);
+
+    private void Start()
     {
-        controller = GetComponent<CharacterController>();
-        // Blocca il cursore del mouse al centro dello schermo
+        // All'avvio può esserci il menu iniziale, che usa il mouse
+        if (!InputGioco.MenuAperto) BloccaCursore();
+    }
+
+    private void Update()
+    {
+        // Tornando da un'altra finestra il mouse può essere libero: un click lo blocca di nuovo
+        if (!InputGioco.MenuAperto && Cursor.lockState != CursorLockMode.Locked && InputGioco.ClickPremuto) BloccaCursore();
+
+        bool comandiAttivi = !InputGioco.MenuAperto && Cursor.lockState == CursorLockMode.Locked;
+        if (comandiAttivi) Guarda(InputGioco.Visuale * (mouseSensitivity * Impostazioni.Sensibilita / 10f));
+        Muovi(comandiAttivi ? InputGioco.Movimento : Vector2.zero);
+    }
+
+    private void Guarda(Vector2 delta)
+    {
+        // Su e giù muove solo la telecamera, con un limite per non ribaltare la testa
+        xRotation = Mathf.Clamp(xRotation - delta.y, -80f, 80f);
+        if (playerCamera != null) playerCamera.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+
+        // Destra e sinistra ruota tutto il corpo
+        transform.Rotate(Vector3.up * delta.x);
+    }
+
+    private void Muovi(Vector2 direzione)
+    {
+        // A terra una piccola spinta verso il basso tiene il giocatore incollato al pavimento
+        if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+        verticalVelocity += gravity * Time.deltaTime;
+
+        Vector3 velocita = (transform.right * direzione.x + transform.forward * direzione.y) * speed;
+        velocita.y = verticalVelocity;
+        Vector3 prima = transform.position;
+        controller.Move(velocita * Time.deltaTime);
+        SuonaPassi(transform.position - prima);
+    }
+
+    /// <summary>Conta i metri percorsi davvero: contro un muro non si sentono passi.</summary>
+    private void SuonaPassi(Vector3 spostamento)
+    {
+        spostamento.y = 0f;
+        if (!controller.isGrounded || spostamento.sqrMagnitude < 0.000001f) return;
+
+        metriDalPasso += spostamento.magnitude;
+        if (metriDalPasso < DistanzaPassi) return;
+        metriDalPasso = 0f;
+        GestoreSuoni.Riproduci(Suono.Passo);
+    }
+
+    private static void BloccaCursore()
+    {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
 
-    void Update()
+    // ---------- Salvataggio ----------
+
+    public void Salva(DatiSalvataggio dati)
     {
-        // --- 1. Rotazione visuale col mouse ---
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+        dati.posizioneGiocatore = transform.position;
+        dati.rotazioneCorpo = transform.eulerAngles.y;
+        dati.rotazioneTesta = xRotation;
+    }
 
-        xRotation -= mouseY;
-        xRotation = Mathf.Clamp(xRotation, -80f, 80f); // Evita di girare la testa a 360°
+    public void Carica(DatiSalvataggio dati)
+    {
+        // Il CharacterController va spento, altrimenti annulla lo spostamento
+        controller.enabled = false;
+        transform.SetPositionAndRotation(dati.posizioneGiocatore, Quaternion.Euler(0f, dati.rotazioneCorpo, 0f));
+        controller.enabled = true;
 
-        if (playerCamera != null)
-        {
-            playerCamera.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
-        }
-        transform.Rotate(Vector3.up * mouseX);
-
-        // --- 2. Movimento con WASD ---
-        float moveX = Input.GetAxis("Horizontal");
-        float moveZ = Input.GetAxis("Vertical");
-
-        Vector3 move = transform.right * moveX + transform.forward * moveZ;
-        controller.Move(move * speed * Time.deltaTime);
-
-        // --- 3. Gravità ---
-        if (controller.isGrounded && verticalVelocity < 0)
-        {
-            verticalVelocity = -2f;
-        }
-        verticalVelocity += gravity * Time.deltaTime;
-        controller.Move(Vector3.up * verticalVelocity * Time.deltaTime);
-
-        // Premi ESC per sbloccare il mouse quando testi
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
+        verticalVelocity = 0f;
+        xRotation = dati.rotazioneTesta;
+        if (playerCamera != null) playerCamera.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
     }
 }

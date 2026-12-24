@@ -1,0 +1,33 @@
+# Unity ricrea da solo queste cartelle: non servono nel repository
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Gioco compilato
+/[Bb]uild/
+/[Bb]uilds/
+*.apk
+*.aab
+*.unitypackage
+
+# File dell'editor di codice, rigenerati da Unity
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.pidb
+*.booproj
+*.pdb
+*.mdb
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
