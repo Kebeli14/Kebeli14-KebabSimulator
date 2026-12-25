@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 338f7405aa864c84792b6afc26085fa7, type: 3}
+  m_Name: pizza
+  m_EditorClassIdentifier: Assembly-CSharp::Piatto
+  codice: pizza
+  nome: Pizza
+  prezzoConsigliato: 750
+  principale: 1
+  richiesta: 0.4
+  prodotto: {fileID: 11400000, guid: 47b26e6fe9a374e4fb998a019f35e85a, type: 2}
+  prefab: {fileID: 2016451176086305216, guid: 5f2c52fb7dea168408841eddcbd91249, type: 3}
+  mobile: Congelatore
+  secondiCottura: 28

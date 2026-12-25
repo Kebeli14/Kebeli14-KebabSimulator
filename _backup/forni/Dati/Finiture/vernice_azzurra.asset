@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7e053b20e84e142a0e2177dfb94343, type: 3}
+  m_Name: vernice_azzurra
+  m_EditorClassIdentifier: Assembly-CSharp::Finitura
+  codice: vernice_azzurra
+  nome: Vernice azzurra
+  tipo: 0
+  icona: {fileID: 2800000, guid: 9309333bca1e9314f990b8eb167f762e, type: 3}
+  materiale: {fileID: 2100000, guid: d4993bd300c978046a5a96184f08a5f3, type: 2}
+  metriPerRipetizione: 3
+  prezzoAlMetro: 60
+  rovinata: 0

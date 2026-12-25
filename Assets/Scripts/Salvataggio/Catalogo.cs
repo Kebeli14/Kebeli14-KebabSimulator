@@ -11,6 +11,7 @@ public class Catalogo : ScriptableObject
     public List<OggettoRaccoglibile> oggetti = new List<OggettoRaccoglibile>();
     public List<Ingrediente> ingredienti = new List<Ingrediente>();
     public List<Prodotto> prodotti = new List<Prodotto>();
+    public List<Piatto> piatti = new List<Piatto>();
     public List<Arredo> arredi = new List<Arredo>();
     public List<Finitura> finiture = new List<Finitura>();
 
@@ -32,6 +33,11 @@ public class Catalogo : ScriptableObject
     public Finitura TrovaFinitura(string codice)
     {
         return finiture.Find(f => f != null && f.codice == codice);
+    }
+
+    public Piatto TrovaPiatto(string codice)
+    {
+        return piatti.Find(p => p != null && p.codice == codice);
     }
 
     public Prodotto TrovaProdotto(string codice)

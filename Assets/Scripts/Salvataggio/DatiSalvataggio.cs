@@ -21,8 +21,12 @@ public class DatiSalvataggio
     public float reputazione = Reputazione.ValoreIniziale;
     public int clientiServiti;
     public List<string> assunti = new List<string>();
+    public List<int> volti = new List<int>(); // Uno per assunto, nello stesso ordine
     public List<string> traguardi = new List<string>();
     public List<DatiRecensione> recensioni = new List<DatiRecensione>();
+
+    public List<DatiPrezzo> listino = new List<DatiPrezzo>();
+    public List<DatiForno> forni = new List<DatiForno>();
 
     public Vector3 posizioneGiocatore;
     public float rotazioneCorpo;
@@ -59,6 +63,9 @@ public class DatiOggetto
     public float cotturaCarne;
     public bool incartato;
 
+    // Usato solo da pizze e patatine, che per la cottura usano cotturaCarne
+    public bool aLegna;
+
     // Usati solo dalle scatole
     public string prodotto;
     public int quantita;
@@ -93,6 +100,31 @@ public class DatiMacchia
     public Quaternion rotazione;
     public float misura;
     public float quantita;
+}
+
+/// <summary>Prezzo scelto per un piatto.</summary>
+[Serializable]
+public class DatiPrezzo
+{
+    public string piatto;
+    public int prezzo;
+    public bool spento;
+}
+
+/// <summary>Legna e pietanze rimaste in un forno.</summary>
+[Serializable]
+public class DatiForno
+{
+    public string id;
+    public int legna;
+    public List<DatiInForno> dentro = new List<DatiInForno>();
+}
+
+[Serializable]
+public class DatiInForno
+{
+    public string piatto;
+    public float cottura;
 }
 
 [Serializable]

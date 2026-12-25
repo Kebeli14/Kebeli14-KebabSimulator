@@ -44,7 +44,18 @@ public class AspettoCliente : MonoBehaviour
         new Color(0.16f, 0.22f, 0.36f), new Color(0.12f, 0.12f, 0.14f), new Color(0.45f, 0.38f, 0.28f), new Color(0.33f, 0.34f, 0.36f)
     };
 
-    private void Awake()
+    private void Awake() => Scegli();
+
+    /// <summary>Stesso numero, stessa persona: serve ai dipendenti, che tornano ogni giorno.</summary>
+    public void Vesti(int seme)
+    {
+        Random.State prima = Random.state;
+        Random.InitState(seme);
+        Scegli();
+        Random.state = prima;
+    }
+
+    private void Scegli()
     {
         Color colorePelle = Scegli(toniPelle);
         Color coloreMaglia = Color.HSVToRGB(Random.value, Random.Range(0.15f, 0.65f), Random.Range(0.35f, 0.85f));

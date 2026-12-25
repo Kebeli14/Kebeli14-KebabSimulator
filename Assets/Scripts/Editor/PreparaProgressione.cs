@@ -174,6 +174,125 @@ public static class PreparaProgressione
         dentro.SetActive(false);
     }
 
+    // ---------- Porta sul giardino ----------
+
+    // Apertura nel muro destro, in metri lungo Z
+    private const float PortaDa = 1.65f;
+    private const float PortaA = 2.95f;
+    private const float AltezzaPorta = 2.2f;
+
+    /// <summary>Con il giardino comprato il muro destro viene sostituito da uno con una porta a vetri.</summary>
+    public static void CreaPortaGiardino()
+    {
+        const string nome = "Porta giardino";
+        if (Cerca(nome) != null) return;
+
+        Giardino giardino = PreparaScena.Trova<Giardino>().FirstOrDefault();
+        Transform comprato = giardino != null ? giardino.transform.Find("Comprato") : null;
+        Transform muro = Cerca("Muro_Destra");
+        Transform intonaco = Cerca("Intonaco ocra");
+        Finitura crema = AssetDatabase.LoadAssetAtPath<Finitura>("Assets/Dati/Finiture/vernice_crema.asset");
+        if (comprato == null || muro == null || intonaco == null)
+        {
+            Debug.LogError("Prepara scena: manca il giardino o il muro destro per creare la porta.");
+            return;
+        }
+
+        Transform gruppo = new GameObject("Muro con porta").transform;
+        Undo.RegisterCreatedObjectUndo(gruppo.gameObject, "Crea porta giardino");
+        gruppo.SetParent(comprato, false);
+
+        // Dentro si può dipingere, fuori è l'intonaco del palazzo
+        Bounds m = muro.GetComponent<Renderer>().bounds;
+        SuperficieRinnovabile vecchio = muro.GetComponent<SuperficieRinnovabile>();
+        foreach (Bounds b in Attorno(m))
+        {
+            Muro(gruppo, "Muro porta giardino", b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z, crema);
+            PreparaCucina.Imposta(gruppo.GetChild(gruppo.childCount - 1).GetComponent<SuperficieRinnovabile>(), "sostituisce", vecchio);
+        }
+        Mesh cubo = PreparaCucina.MeshBase(PrimitiveType.Cube);
+        Renderer esterno = intonaco.GetComponent<Renderer>();
+        foreach (Bounds b in Attorno(esterno.bounds)) PreparaCucina.AggiungiForma(gruppo, cubo, esterno.sharedMaterial, b.center, b.size);
+
+        // Telaio e soglia, che copre anche la fessura tra i due pavimenti
+        Material scuro = PreparaIngresso.MaterialeTelaio();
+        const float telaio = 0.05f;
+        float x0 = m.min.x - 0.02f, x1 = esterno.bounds.max.x + 0.02f;
+        Pezzo(gruppo, cubo, scuro, x0, 0f, PortaDa, x1, AltezzaPorta, PortaDa + telaio, true);
+        Pezzo(gruppo, cubo, scuro, x0, 0f, PortaA - telaio, x1, AltezzaPorta, PortaA, true);
+        Pezzo(gruppo, cubo, scuro, x0, AltezzaPorta - telaio, PortaDa, x1, AltezzaPorta, PortaA, true);
+        Pezzo(gruppo, cubo, scuro, x0 - 0.03f, -0.06f, PortaDa, x1 + 0.03f, 0.012f, PortaA, true);
+
+        Transform porta = new GameObject(nome).transform;
+        porta.SetParent(gruppo, false);
+        porta.position = new Vector3(m.center.x, 0f, (PortaDa + PortaA) / 2f);
+        float largo = (PortaA - PortaDa) / 2f - telaio - 0.005f;
+        Transform a = AntaVetro(porta, cubo, new Vector3(esterno.bounds.max.x - 0.03f, 0f, PortaDa + telaio), 1f, largo);
+        Transform z = AntaVetro(porta, cubo, new Vector3(esterno.bounds.max.x - 0.03f, 0f, PortaA - telaio), -1f, largo);
+
+        PortaGiardino p = porta.gameObject.AddComponent<PortaGiardino>();
+        PreparaCucina.Imposta(p, "giocatore", PreparaScena.Trova<PlayerMovement>().First().transform);
+        PreparaCucina.Imposta(p, "clienti", Partita.GetComponent<GestoreClienti>());
+        PreparaCucina.Imposta(p, "personale", Partita.GetComponent<GestorePersonale>());
+        PreparaCucina.Imposta(p, "antaA", a);
+        PreparaCucina.Imposta(p, "antaB", z);
+        SerializedObject so = new SerializedObject(p);
+        so.FindProperty("passaggio").boundsValue = new Bounds(new Vector3(m.center.x, 1.1f, porta.position.z), new Vector3(1.7f, 1.9f, 1f));
+        so.ApplyModifiedProperties();
+
+        PreparaNegozio.ImpostaElenco(giardino, "altriBloccati", new Object[] { muro.gameObject, intonaco.gameObject });
+
+        // Chi arriva dalla strada non deve tagliare per il cancello
+        so = new SerializedObject(Partita.GetComponent<NavigazioneLocale>());
+        SerializedProperty zone = so.FindProperty("passaggiSecondari");
+        zone.arraySize = 1;
+        zone.GetArrayElementAtIndex(0).boundsValue = new Bounds(
+            new Vector3(ModelloCitta.CancelloX, 0f, ModelloCitta.GiardinoMin.z + 0.4f), new Vector3(ModelloCitta.CancelloLargo + 0.6f, 3f, 1f));
+        so.ApplyModifiedProperties();
+    }
+
+    /// <summary>Divide un muro nei tre pezzi attorno alla porta: prima, dopo e sopra.</summary>
+    private static Bounds[] Attorno(Bounds b)
+    {
+        return new[]
+        {
+            Tra(b.min, new Vector3(b.max.x, b.max.y, PortaDa)),
+            Tra(new Vector3(b.min.x, b.min.y, PortaA), b.max),
+            Tra(new Vector3(b.min.x, AltezzaPorta, PortaDa), new Vector3(b.max.x, b.max.y, PortaA))
+        };
+    }
+
+    private static Bounds Tra(Vector3 min, Vector3 max) => new Bounds((min + max) * 0.5f, max - min);
+
+    private static void Pezzo(Transform padre, Mesh cubo, Material materiale, float x0, float y0, float z0, float x1, float y1, float z1, bool solido)
+    {
+        Bounds b = Tra(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1));
+        Transform t = PreparaCucina.AggiungiForma(padre, cubo, materiale, b.center, b.size);
+        if (solido) t.gameObject.AddComponent<BoxCollider>().size = Vector3.one;
+    }
+
+    /// <summary>Anta a vetro con l'origine sul cardine; verso = 1 se si allunga verso +Z.</summary>
+    private static Transform AntaVetro(Transform porta, Mesh cubo, Vector3 cardine, float verso, float largo)
+    {
+        Transform t = new GameObject("Anta").transform;
+        t.SetParent(porta, false);
+        t.position = cardine;
+        Material scuro = PreparaIngresso.MaterialeTelaio();
+        const float bordo = 0.06f;
+        float alto = AltezzaPorta - 0.07f;
+        foreach (float d in new[] { bordo / 2f, largo - bordo / 2f })
+        {
+            PreparaCucina.AggiungiForma(t, cubo, scuro, new Vector3(0f, alto / 2f + 0.015f, verso * d), new Vector3(0.045f, alto, bordo));
+        }
+        foreach (float y in new[] { 0.09f, 1f, alto - 0.02f })
+        {
+            PreparaCucina.AggiungiForma(t, cubo, scuro, new Vector3(0f, y, verso * largo / 2f), new Vector3(0.04f, y < 0.5f ? 0.15f : 0.06f, largo - bordo));
+        }
+        Transform vetro = PreparaCucina.AggiungiForma(t, cubo, PreparaIngresso.MaterialeVetro(), new Vector3(0f, alto / 2f, verso * largo / 2f), new Vector3(0.012f, alto - 0.1f, largo - bordo));
+        vetro.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return t;
+    }
+
     private static void Muro(Transform padre, string nome, float x0, float y0, float z0, float x1, float y1, float z1, Finitura finitura)
     {
         GameObject go = Blocco(padre, nome, x0, y0, z0, x1, y1, z1);

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -30,6 +31,10 @@ public class Cliente : MonoBehaviour, IInteragibile
     private static readonly Vector3 posizioneKebab = new Vector3(-0.005f, -0.31f, 0.06f);
     private static readonly Quaternion rotazioneKebab = Quaternion.Euler(90f, 0f, 0f);
 
+    private static readonly Vector3 posizioneSinistra = new Vector3(0f, -0.34f, 0.045f);
+
+    private const float RecuperoConsegna = 0.1f; // Pazienza ripresa a ogni pezzo dell'ordine
+    private const float PausaControllo = 2f;
     private const float TempoMassimoPosto = 25f;
     private const float DistanzaArrivo = 0.2f;
     private const float TempoMassimoUscita = 60f;
@@ -38,7 +43,9 @@ public class Cliente : MonoBehaviour, IInteragibile
 
     private NavMeshAgent agente;
     private AnimazioneCliente animazione;
-    private GameObject kebabInMano;
+    private readonly List<GameObject> presi = new List<GameObject>(); // Ciò che gli è stato consegnato
+    private Transform nellaSinistra;
+    private float prossimoControllo;
     private GestoreClienti gestore;
     private Quaternion direzioneBancone;
     private float timbro; // Ogni cliente ha la sua voce: più grave o più acuta
@@ -46,6 +53,7 @@ public class Cliente : MonoBehaviour, IInteragibile
     private float tempoUscita;
 
     public Stato StatoAttuale { get; private set; } = Stato.InFila;
+    /// <summary>Null finché non arriva il suo turno.</summary>
     public Ordine Ordine { get; private set; }
 
     /// <summary>Da 1 (appena arrivato) a 0 (se ne va arrabbiato).</summary>
@@ -82,10 +90,9 @@ public class Cliente : MonoBehaviour, IInteragibile
     }
 
     /// <summary>Da qui in poi è un cliente, anche se un attimo prima stava solo passando.</summary>
-    public void Prepara(GestoreClienti gestoreClienti, Ordine ordine)
+    public void Prepara(GestoreClienti gestoreClienti)
     {
         gestore = gestoreClienti;
-        Ordine = ordine;
         StatoAttuale = Stato.InFila;
         agente.speed = VelocitaCliente;
         tempoUscita = 0f;
@@ -140,6 +147,12 @@ public class Cliente : MonoBehaviour, IInteragibile
         StatoAttuale = Stato.Seduto;
         agente.enabled = false;
         animazione.Seduto = true;
+        if (nellaSinistra != null)
+        {
+            // Da seduto l'avambraccio è in orizzontale
+            nellaSinistra.localPosition = new Vector3(0f, -0.34f, 0.06f);
+            nellaSinistra.localRotation = rotazioneKebab;
+        }
         Vector3 sedile = posto.transform.position;
         sedile.y = animazione.AltezzaDaSeduto(sedile.y);
         yield return Scivola(sedile, posto.transform.rotation, 0.7f);
@@ -148,7 +161,8 @@ public class Cliente : MonoBehaviour, IInteragibile
         yield return new WaitForSeconds(Random.Range(secondiMinimiPasto, secondiMassimiPasto));
         animazione.Mangia = false;
         animazione.ConKebab = false;
-        if (kebabInMano != null) Destroy(kebabInMano);
+        foreach (GameObject g in presi) if (g != null) Destroy(g);
+        presi.Clear();
         gestore.FinePasto(this, posto);
 
         animazione.Seduto = false;
@@ -196,7 +210,12 @@ public class Cliente : MonoBehaviour, IInteragibile
         {
             EInCoda = true;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, direzioneBancone, 240f * Time.deltaTime);
-            if (primo && StatoAttuale == Stato.InFila) StatoAttuale = Stato.VuoleOrdinare;
+            if (primo && StatoAttuale == Stato.InFila)
+            {
+                // Sceglie adesso, così ordina solo ciò che c'è davvero
+                Ordine = gestore.NuovoOrdine();
+                StatoAttuale = Stato.VuoleOrdinare;
+            }
         }
 
         // Mentre arriva dalla strada non perde pazienza
@@ -205,29 +224,21 @@ public class Cliente : MonoBehaviour, IInteragibile
         float velocita = primo ? 1f : caloInFila;
         Pazienza = Mathf.Max(0f, Pazienza - velocita * Time.deltaTime / secondiPazienza);
         if (Pazienza <= 0f) gestore.PerdiCliente(this, "Un cliente si è stancato di aspettare");
+        else if (StatoAttuale == Stato.AspettaKebab) ControllaFiniti();
     }
 
-    // ---------- Interazione ----------
+    // ---------- Ordine ----------
 
     public string Suggerimento(Interazione giocatore)
     {
         if (StatoAttuale == Stato.VuoleOrdinare) return "Prendi l'ordine";
-
-        Kebab kebab = giocatore.KebabInMano;
-        if (StatoAttuale == Stato.AspettaKebab && kebab != null && kebab.Incartato) return "Consegna il kebab";
-
-        return null;
+        return giocatore.HaOggettoInMano && PuoRicevere(giocatore.OggettoInMano) ? "Consegna: " + giocatore.OggettoInMano.Nome.ToLower() : null;
     }
 
     public void Interagisci(Interazione giocatore)
     {
-        if (StatoAttuale == Stato.VuoleOrdinare)
-        {
-            PrendiOrdine();
-            return;
-        }
-
-        Ricevi(giocatore.OggettoInMano);
+        if (StatoAttuale == Stato.VuoleOrdinare) PrendiOrdine();
+        else Ricevi(giocatore.OggettoInMano);
     }
 
     /// <summary>Usato dal giocatore e dal cassiere.</summary>
@@ -239,23 +250,93 @@ public class Cliente : MonoBehaviour, IInteragibile
         Parla(Suono.VoceOrdina);
     }
 
-    /// <summary>Assaggia, decide se accettarlo e in quel caso se lo prende in mano.</summary>
+    /// <summary>Vero se sta aspettando proprio quell'oggetto, ed è pronto da mangiare.</summary>
+    public bool PuoRicevere(OggettoRaccoglibile oggetto)
+    {
+        if (StatoAttuale != Stato.AspettaKebab) return false;
+        if (oggetto.TryGetComponent(out Kebab kebab)) return kebab.Incartato && Ordine.KebabAtteso != null;
+        return oggetto.TryGetComponent(out Pietanza p) && p.Pronta && Ordine.Aspetta(p.Piatto);
+    }
+
+    /// <summary>Assaggia, decide se accettarlo e in quel caso se lo prende. Quando ha tutto paga.</summary>
     public void Ricevi(OggettoRaccoglibile oggetto)
     {
-        Kebab kebab = oggetto.GetComponent<Kebab>();
-        Valutazione valutazione = Ordine.Valuta(kebab.Ingredienti, kebab.CotturaCarne, Pazienza);
-
-        if (valutazione.rifiutato)
+        Piatto piatto;
+        float voto;
+        if (oggetto.TryGetComponent(out Kebab kebab))
         {
-            oggetto.Elimina();
+            Valutazione v = Ordine.Valuta(kebab.Ingredienti, kebab.CotturaCarne);
+            if (v.rifiutato)
+            {
+                oggetto.Elimina();
+                gestore.Consegna(this, v);
+                return;
+            }
+            piatto = Ordine.KebabAtteso;
+            voto = v.punteggio;
+            TieniInMano(oggetto, animazione.Mano, posizioneKebab);
+            animazione.ConKebab = true;
         }
         else
         {
-            kebabInMano = kebab.gameObject;
-            oggetto.CediA(animazione.Mano, posizioneKebab, rotazioneKebab);
-            animazione.ConKebab = true;
+            Pietanza p = oggetto.GetComponent<Pietanza>();
+            piatto = p.Piatto;
+            p.Consegnata = true;
+            voto = p.Voto;
+            if (piatto.principale)
+            {
+                TieniInMano(oggetto, animazione.Mano, new Vector3(0f, -p.DistanzaMano, 0.05f));
+                animazione.ConKebab = true;
+            }
+            else if (nellaSinistra == null)
+            {
+                TieniInMano(oggetto, animazione.ManoSinistra, posizioneSinistra);
+                oggetto.transform.localRotation = Quaternion.identity; // Il braccio è lungo il corpo
+                nellaSinistra = oggetto.transform;
+            }
+            else
+            {
+                oggetto.Elimina(); // Non ha tre mani: lo mette in tasca
+            }
         }
 
-        gestore.Consegna(this, valutazione);
+        Ordine.Registra(piatto, voto);
+        if (ConcludiSeCompleto()) return;
+        Pazienza = Mathf.Min(1f, Pazienza + RecuperoConsegna);
+        Parla(Suono.VoceFelice);
+    }
+
+    private void TieniInMano(OggettoRaccoglibile oggetto, Transform mano, Vector3 posizione)
+    {
+        oggetto.CediA(mano, posizione, rotazioneKebab);
+        presi.Add(oggetto.gameObject);
+    }
+
+    private bool ConcludiSeCompleto()
+    {
+        if (!Ordine.Completo) return false;
+        gestore.Consegna(this, Ordine.Totale(Pazienza));
+        return true;
+    }
+
+    /// <summary>Se qualcosa è finito non resta ad aspettarlo per sempre.</summary>
+    private void ControllaFiniti()
+    {
+        if (Time.time < prossimoControllo) return;
+        prossimoControllo = Time.time + PausaControllo;
+
+        foreach (Piatto p in Ordine.DaRicevere)
+        {
+            if (!gestore.Esaurito(p)) continue;
+            if (p.principale)
+            {
+                gestore.PerdiCliente(this, "È finita la " + p.nome.ToLower() + ": il cliente se ne va");
+                return;
+            }
+            Notifiche.Mostra(p.nome + ": scorte finite, il cliente rinuncia");
+            Ordine.Rinuncia(p);
+            ConcludiSeCompleto();
+            return; // L'elenco è cambiato: il resto al prossimo controllo
+        }
     }
 }

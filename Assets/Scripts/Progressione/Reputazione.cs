@@ -23,13 +23,16 @@ public class Reputazione : MonoBehaviour, ISalvabile
     [SerializeField] private float attesaSenzaStelle = 1.35f;
     [SerializeField] private float attesaCinqueStelle = 0.65f;
 
-    private static readonly string[] ottime = { "Kebab perfetto, ci torno domani!", "Il migliore della città.", "Carne cotta a puntino, gentilissimi.", "Finalmente un kebab come si deve!" };
-    private static readonly string[] buone = { "Buono, ma mancava qualcosa.", "Non male, si può migliorare.", "Buon kebab, un po' distratti con l'ordine." };
-    private static readonly string[] scarse = { "Carne da rivedere...", "Non era quello che avevo chiesto.", "Così così, per quel prezzo." };
+    private static readonly string[] ottime = { "Tutto perfetto, ci torno domani!", "Il migliore della città.", "Tutto cotto a puntino, gentilissimi.", "Finalmente un posto come si deve!" };
+    private static readonly string[] buone = { "Buono, ma mancava qualcosa.", "Non male, si può migliorare.", "Buono, un po' distratti con l'ordine." };
+    private static readonly string[] scarse = { "Si può fare di meglio...", "Non era quello che avevo chiesto.", "Così così, per quel prezzo." };
     private static readonly string[] pessime = { "Me ne sono andato a mani vuote.", "Attesa infinita!", "Mai più." };
     private static readonly string[] sporche = { "Buono, ma il locale è sporco.", "Tavoli e pavimento da pulire!" };
 
+    private static readonly string[] care = { "Buono, ma troppo caro.", "Che prezzi!", "Per quella cifra mi aspettavo di più." };
+
     private GestoreClienti clienti;
+    private Listino listino;
     private float valore = ValoreIniziale;
     private readonly List<DatiRecensione> recensioni = new List<DatiRecensione>();
 
@@ -40,7 +43,11 @@ public class Reputazione : MonoBehaviour, ISalvabile
 
     public static string Scrivi(float stelle) => stelle.ToString("0.0").Replace('.', ',');
 
-    private void Awake() => clienti = GetComponent<GestoreClienti>();
+    private void Awake()
+    {
+        clienti = GetComponent<GestoreClienti>();
+        listino = GetComponent<Listino>();
+    }
 
     private void OnEnable()
     {
@@ -62,9 +69,13 @@ public class Reputazione : MonoBehaviour, ISalvabile
         // Lo sporco toglie fino al 30% al giudizio, anche con un kebab perfetto
         float pulito = Pulizia.Punteggio() / (float)Pulizia.Massimo;
         float voto = v.punteggio * Mathf.Lerp(0.7f, 1f, pulito);
+
+        // Un conto salato toglie altri punti
+        float scontento = listino != null ? listino.Scontento : 0f;
+        voto = Mathf.Max(0f, voto - scontento);
         valore = Mathf.Lerp(valore, voto * 100f, pesoRecensione);
 
-        string[] frasi = voto >= 0.92f ? ottime : pulito < 0.6f ? sporche : voto >= 0.68f ? buone : scarse;
+        string[] frasi = voto >= 0.92f ? ottime : scontento > 0.05f ? care : pulito < 0.6f ? sporche : voto >= 0.68f ? buone : scarse;
         Recensisci(voto * StelleMassime, frasi);
     }
 

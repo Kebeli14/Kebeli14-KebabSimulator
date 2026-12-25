@@ -3,9 +3,14 @@ public class RotoloCarta : Postazione
 {
     protected override string Azione(Interazione giocatore)
     {
-        Kebab kebab = giocatore.KebabInMano;
+        Kebab kebab = DaIncartare(giocatore);
         return kebab != null && !kebab.Incartato && !kebab.Vuoto ? "Incarta il kebab" : null;
     }
 
-    protected override void Esegui(Interazione giocatore) => giocatore.KebabInMano.Incarta();
+    protected override void Esegui(Interazione giocatore) => DaIncartare(giocatore).Incarta();
+
+    private Kebab DaIncartare(Interazione giocatore)
+    {
+        return giocatore.HaOggettoInMano ? giocatore.KebabInMano : Kebab.Appoggiato(transform.position);
+    }
 }

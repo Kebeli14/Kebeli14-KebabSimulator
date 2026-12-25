@@ -16,6 +16,9 @@ public class SuperficieRinnovabile : MonoBehaviour, ISalvabile
     [Tooltip("Aspetto se si salta il Giorno 0.")]
     [SerializeField] private Finitura finituraNormale;
 
+    [Tooltip("Muro di cui prende il posto: ne riprende il colore. Può restare vuoto.")]
+    [SerializeField] private SuperficieRinnovabile sostituisce;
+
     private static readonly List<SuperficieRinnovabile> tutte = new List<SuperficieRinnovabile>();
     private static readonly int ScalaTexture = Shader.PropertyToID("_BaseMap_ST");
     private const float SpessoreMano = 0.003f; // Quanto sporge la mano nuova mentre si dipinge
@@ -58,7 +61,7 @@ public class SuperficieRinnovabile : MonoBehaviour, ISalvabile
     // Le superfici delle espansioni compaiono a partita iniziata e nascono già a posto
     private void Start()
     {
-        if (Finitura == null) Applica(finituraNormale);
+        if (Finitura == null) Applica(sostituisce != null && sostituisce.Finitura != null ? sostituisce.Finitura : finituraNormale);
     }
 
     /// <summary>Stato di partenza di una partita nuova.</summary>
@@ -137,6 +140,7 @@ public class SuperficieRinnovabile : MonoBehaviour, ISalvabile
     public void Carica(DatiSalvataggio dati)
     {
         DatiSuperficie mia = dati.superfici.Find(s => s.id == id);
+        if (mia == null && sostituisce != null) mia = dati.superfici.Find(s => s.id == sostituisce.id);
         Finitura f = mia != null && GestoreSalvataggio.Catalogo != null ? GestoreSalvataggio.Catalogo.TrovaFinitura(mia.finitura) : null;
 
         // I salvataggi precedenti alla ristrutturazione non hanno questo dato: locale già a posto

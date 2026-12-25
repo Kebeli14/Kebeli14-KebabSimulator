@@ -3,12 +3,11 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>In alto a sinistra: giorno, ora, soldi e ordine attuale. Al centro: riepilogo di fine giornata.</summary>
+/// <summary>In alto a sinistra: giorno, ora, stelle e ordine attuale. Al centro: riepilogo di fine giornata.</summary>
 public class InterfacciaGiornata : MonoBehaviour
 {
     [SerializeField] private GestoreGiornata giornata;
     [SerializeField] private GestoreClienti clienti;
-    [SerializeField] private Portafoglio portafoglio;
     [SerializeField] private Reputazione reputazione;
     [SerializeField] private GestoreTraguardi traguardi;
 
@@ -43,7 +42,7 @@ public class InterfacciaGiornata : MonoBehaviour
     private string ScriviStato()
     {
         testo.Clear();
-        testo.Append("Giorno ").Append(giornata.Giorno).Append("   ").Append(Euro.Formatta(portafoglio.Centesimi));
+        testo.Append("Giorno ").Append(giornata.Giorno);
         if (reputazione != null && giornata.Giorno > 0) testo.Append("   ").Append(Reputazione.Scrivi(reputazione.Stelle)).Append(" stelle");
         testo.Append('\n');
 
@@ -117,12 +116,23 @@ public class InterfacciaGiornata : MonoBehaviour
         else
         {
             testo.Append("ORDINE  ").Append(Euro.Formatta(primo.Ordine.Prezzo));
-            ScriviIngredienti(primo.Ordine.Richiesti);
+            ScriviPiatti(primo.Ordine);
         }
 
         testo.Append("\nPazienza ").Append(Mathf.CeilToInt(primo.Pazienza * 100f)).Append('%');
         testoOrdine.text = testo.ToString();
         testoOrdine.color = Color.Lerp(impaziente, calmo, primo.Pazienza * 2f); // Arrossisce sotto il 50%
+    }
+
+    /// <summary>Verde ciò che ha già ricevuto. Sotto al kebab ci sono i suoi ingredienti.</summary>
+    private void ScriviPiatti(Ordine ordine)
+    {
+        foreach (Piatto p in ordine.Piatti)
+        {
+            bool dato = !ordine.Aspetta(p);
+            testo.Append('\n').Append(dato ? "<color=#7CD67C>[x] " : "").Append(p.nome).Append(dato ? "</color>" : "");
+            if (p.EKebab && !dato) ScriviIngredienti(ordine.Richiesti);
+        }
     }
 
     private void ScriviIngredienti(IReadOnlyList<Ingrediente> ingredienti)
@@ -137,7 +147,7 @@ public class InterfacciaGiornata : MonoBehaviour
                 i++;
             }
 
-            testo.Append("\n- ").Append(ingredienti[i].nome);
+            testo.Append("\n   - ").Append(ingredienti[i].nome);
             if (quanti > 1) testo.Append(" x").Append(quanti);
         }
     }

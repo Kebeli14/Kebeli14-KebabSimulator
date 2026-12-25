@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b368c896d952d5348809e57b04787014, type: 3}
+  m_Name: insalata
+  m_EditorClassIdentifier: Assembly-CSharp::Ingrediente
+  codice: insalata
+  nome: Insalata
+  usaCottura: 0
+  suono: 13
+  mesh: {fileID: 4300000, guid: 43cdeec35054c654db1c0959705fd06b, type: 2}
+  materiale: {fileID: 2100000, guid: fa131a7e6152e2c458a269c48130eafe, type: 2}
+  materiali:
+  - {fileID: 2100000, guid: 4cc5adecc7cf4b94891804d097dbb101, type: 2}
+  - {fileID: 2100000, guid: dd36472393a055749920eec71dcfe119, type: 2}
+  dimensionePezzo: {x: 1, y: 1, z: 1}
+  pezzi: 9

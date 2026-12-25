@@ -35,6 +35,8 @@ public static class Magazzino
         return null;
     }
 
+    public static IReadOnlyList<IScorta> Tutte => scorte;
+
     public static int QuantitaDi(Prodotto prodotto)
     {
         int totale = 0;

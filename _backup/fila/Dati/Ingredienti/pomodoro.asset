@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b368c896d952d5348809e57b04787014, type: 3}
+  m_Name: pomodoro
+  m_EditorClassIdentifier: Assembly-CSharp::Ingrediente
+  codice: pomodoro
+  nome: Pomodoro
+  usaCottura: 0
+  suono: 14
+  mesh: {fileID: 7105113126566534978, guid: 43cdeec35054c654db1c0959705fd06b, type: 2}
+  materiale: {fileID: 2100000, guid: 98b6506165ef1d741b69a8d4acf4b2bc, type: 2}
+  materiali:
+  - {fileID: 2100000, guid: df1d523a6f247e948979adf0149c0212, type: 2}
+  - {fileID: 2100000, guid: 6f6e3248f2ad41149bf792c84fec4979, type: 2}
+  - {fileID: 2100000, guid: 71289225861bca54299a1c766bca4510, type: 2}
+  dimensionePezzo: {x: 1, y: 1, z: 1}
+  pezzi: 5

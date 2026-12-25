@@ -230,7 +230,7 @@ public static class PreparaRistrutturazione
     }
 
     /// <summary>Mette nella scena una copia dell'attrezzo, con un ID suo per il salvataggio.</summary>
-    private static void MettiInScena(OggettoRaccoglibile prefab, Vector3 posizione)
+    public static void MettiInScena(OggettoRaccoglibile prefab, Vector3 posizione)
     {
         if (PreparaScena.Trova<OggettoRaccoglibile>().Any(o => o.Tipo == prefab.Tipo)) return;
 
@@ -240,7 +240,7 @@ public static class PreparaRistrutturazione
         PreparaCucina.Imposta(go.GetComponent<OggettoRaccoglibile>(), "id", Guid.NewGuid().ToString("N"));
     }
 
-    private static OggettoRaccoglibile CreaOggetto(string nome, string tipo, Vector3 centroCollider, Vector3 misuraCollider, float massa,
+    public static OggettoRaccoglibile CreaOggetto(string nome, string tipo, Vector3 centroCollider, Vector3 misuraCollider, float massa,
         ModelloArredi.Scheda forme, Action<GameObject> completa)
     {
         string percorso = $"Assets/Prefab/{nome}.prefab";

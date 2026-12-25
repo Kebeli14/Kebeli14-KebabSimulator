@@ -257,6 +257,17 @@ public static class ModelloArredi
             case "Rosso": return new Color(0.72f, 0.14f, 0.12f);
             case "Foglie": return new Color(0.22f, 0.45f, 0.18f);
             case "Lampadina": return new Color(1f, 0.93f, 0.7f);
+            case "Mattone": return new Color(0.62f, 0.3f, 0.2f);
+            case "Argilla": return new Color(0.84f, 0.72f, 0.58f);
+            case "Fuliggine": return new Color(0.09f, 0.075f, 0.065f);
+            case "Fuoco": return new Color(1f, 0.52f, 0.08f);
+            case "Fiamma": return new Color(1f, 0.84f, 0.3f);
+            case "Brace": return new Color(0.95f, 0.3f, 0.08f);
+            case "Lattina": return new Color(0.78f, 0.12f, 0.12f);
+            case "Lattina blu": return new Color(0.13f, 0.32f, 0.68f);
+            case "Sugo": return new Color(0.75f, 0.18f, 0.08f);
+            case "Carne pizza": return new Color(0.42f, 0.21f, 0.11f);
+            case "Interno frigo": return new Color(0.9f, 0.94f, 0.96f);
             default: return Color.white;
         }
     }

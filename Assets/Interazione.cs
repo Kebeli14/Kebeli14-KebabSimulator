@@ -149,7 +149,7 @@ public class Interazione : MonoBehaviour
     private void PosaOggetto()
     {
         // L'oggetto resta dritto e segue solo la direzione orizzontale del giocatore
-        Quaternion rotazione = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+        Quaternion rotazione = oggettoInMano.RotazioneDaPosato(Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
         Bounds ingombro = oggettoInMano.CalcolaIngombro();
 
         // Fa scorrere una scatola grande come l'oggetto: si ferma prima di entrare in un muro

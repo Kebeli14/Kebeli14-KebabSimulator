@@ -33,7 +33,7 @@ public static class PreparaArredi
     // ---------- Mobili in vendita ----------
 
     /// <summary>completa permette di aggiungere script al modello prima che diventi un prefab.</summary>
-    private static Arredo CreaArredo(ModelloArredi.Scheda s, Action<GameObject> completa)
+    public static Arredo CreaArredo(ModelloArredi.Scheda s, Action<GameObject> completa)
     {
         string percorso = $"{CartellaArredi}/{s.codice}.asset";
         Arredo arredo = AssetDatabase.LoadAssetAtPath<Arredo>(percorso);

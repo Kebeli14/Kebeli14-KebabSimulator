@@ -201,7 +201,6 @@ public static class PreparaClienti
         InterfacciaGiornata ui = Undo.AddComponent<InterfacciaGiornata>(canvas.gameObject);
         PreparaCucina.Imposta(ui, "giornata", giornata);
         PreparaCucina.Imposta(ui, "clienti", giornata.GetComponent<GestoreClienti>());
-        PreparaCucina.Imposta(ui, "portafoglio", giornata.GetComponent<Portafoglio>());
         PreparaCucina.Imposta(ui, "testoStato", stato);
         PreparaCucina.Imposta(ui, "testoOrdine", ordine);
         PreparaCucina.Imposta(ui, "pannelloRiepilogo", pannello);

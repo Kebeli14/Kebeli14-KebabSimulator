@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 338f7405aa864c84792b6afc26085fa7, type: 3}
+  m_Name: bibita
+  m_EditorClassIdentifier: Assembly-CSharp::Piatto
+  codice: bibita
+  nome: Bibita
+  prezzoConsigliato: 200
+  principale: 0
+  richiesta: 0.5
+  prodotto: {fileID: 11400000, guid: b7d1737ca85381244a102697f5a8b640, type: 2}
+  prefab: {fileID: 9145140596350257885, guid: 9f4239cf5db74a14289244b6c68f17a4, type: 3}
+  mobile: Frigo bibite
+  secondiCottura: 0

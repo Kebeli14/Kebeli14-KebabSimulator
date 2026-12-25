@@ -15,12 +15,22 @@ public class NavigazioneLocale : MonoBehaviour
     [Tooltip("Spazio lasciato tra i clienti e gli ostacoli.")]
     [SerializeField] private float raggioCliente = 0.3f;
 
+    [Tooltip("Zone da evitare se c'è un'altra strada: il cancello del giardino, così chi arriva entra dalla porta principale.")]
+    [SerializeField] private Bounds[] passaggiSecondari;
+
+    private const int AreaSecondaria = 3; // Primo tipo di area libero in Unity
+    private const float CostoSecondario = 10f;
+
     private NavMeshDataInstance navMesh;
     private NavMeshData dati;
 
     private bool daRicostruire;
 
-    private void Awake() => Ricostruisci();
+    private void Awake()
+    {
+        NavMesh.SetAreaCost(AreaSecondaria, CostoSecondario);
+        Ricostruisci();
+    }
     private void OnEnable() => GestoreSalvataggio.FineCaricamento += Prenota;
     private void OnDisable() => GestoreSalvataggio.FineCaricamento -= Prenota;
     private void OnDestroy() => navMesh.Remove();
@@ -44,6 +54,17 @@ public class NavigazioneLocale : MonoBehaviour
 
         // Ciò che si muove non deve lasciare buchi nel pavimento
         sorgenti.RemoveAll(s => SiMuove(s.component));
+
+        foreach (Bounds b in passaggiSecondari ?? new Bounds[0])
+        {
+            sorgenti.Add(new NavMeshBuildSource
+            {
+                shape = NavMeshBuildSourceShape.ModifierBox,
+                transform = Matrix4x4.TRS(b.center, Quaternion.identity, Vector3.one),
+                size = b.size,
+                area = AreaSecondaria
+            });
+        }
 
         NavMeshBuildSettings impostazioni = NavMesh.GetSettingsByIndex(0);
         impostazioni.agentRadius = raggioCliente;

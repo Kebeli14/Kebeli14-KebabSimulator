@@ -19,6 +19,10 @@ MonoBehaviour:
   - {fileID: 2947141767644868120, guid: 3fd596164e15e1e46bdad587fa1cf1ee, type: 3}
   - {fileID: 7557811024170216343, guid: 424641d235eff694aa9818f37541236f, type: 3}
   - {fileID: 2086033181338636314, guid: 59fb23c7b42574942acb9d41783177ad, type: 3}
+  - {fileID: 9145140596350257885, guid: 9f4239cf5db74a14289244b6c68f17a4, type: 3}
+  - {fileID: 2016451176086305216, guid: 5f2c52fb7dea168408841eddcbd91249, type: 3}
+  - {fileID: 7308980666866830386, guid: 2013146cc244c7642aebae08aadf3cb7, type: 3}
+  - {fileID: 1719972675373043356, guid: 3d083971895d949439928a876971ab84, type: 3}
   ingredienti:
   - {fileID: 11400000, guid: e8275e410f01a5243aa15c368a99f506, type: 2}
   - {fileID: 11400000, guid: f580df732f876a94cada841c38e36307, type: 2}
@@ -35,6 +39,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e6e5e115046008049805c696f03c1fb8, type: 2}
   - {fileID: 11400000, guid: c298f73d114193640979ea5f7dba1e47, type: 2}
   - {fileID: 11400000, guid: 3002203f2f7912f40b555fcb14d4f857, type: 2}
+  - {fileID: 11400000, guid: b7d1737ca85381244a102697f5a8b640, type: 2}
+  - {fileID: 11400000, guid: 47b26e6fe9a374e4fb998a019f35e85a, type: 2}
+  - {fileID: 11400000, guid: 7d45065d315c4d84eba22da6b37a6e8e, type: 2}
+  - {fileID: 11400000, guid: d6aaea11377c9bb4fbc46a78fe627764, type: 2}
+  piatti:
+  - {fileID: 11400000, guid: b6b31d57acb078b4eac15984d3346877, type: 2}
+  - {fileID: 11400000, guid: 39614abad4c69204ea09d35ee5cdd27a, type: 2}
+  - {fileID: 11400000, guid: 79bd8d6a618bb4d4da6b4952aea3b272, type: 2}
+  - {fileID: 11400000, guid: 97353270fffdafd4291e3e3a86bebfe6, type: 2}
   arredi:
   - {fileID: 11400000, guid: 8434bd46b6d87764f99e894e5f1f7c0a, type: 2}
   - {fileID: 11400000, guid: fcd6c70adf9d32d4486d700d90b3f94e, type: 2}
@@ -49,6 +62,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bf9aa6c2e732c704a84bb4cdca48ecc6, type: 2}
   - {fileID: 11400000, guid: d4adec07e62583044ac1dcdf51ee6405, type: 2}
   - {fileID: 11400000, guid: d15617f7562d16143b735558c4b2ed48, type: 2}
+  - {fileID: 11400000, guid: 0e7eb7a8f1f887f4bb1a9ed3375c8376, type: 2}
+  - {fileID: 11400000, guid: 58feea2b958b87f4382562b76bcce668, type: 2}
+  - {fileID: 11400000, guid: 7effea3d2789e26489711da2e2c49379, type: 2}
+  - {fileID: 11400000, guid: dc39f1e0784945047a8915d327997a1e, type: 2}
   finiture:
   - {fileID: 11400000, guid: 01718a3821a281d4381c5912378a6fe6, type: 2}
   - {fileID: 11400000, guid: b1bf0ee7477add345aa40afa9ced559b, type: 2}

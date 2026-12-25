@@ -48,6 +48,7 @@ public class GestoreClienti : MonoBehaviour
     private readonly List<Cliente> fila = new List<Cliente>();
     private readonly List<Cliente> tutti = new List<Cliente>();
     private readonly List<Cliente> passanti = new List<Cliente>(); // Non contano come clienti
+    private Listino listino;
     private float prossimoPassante;
     private float prossimoArrivo;
 
@@ -98,11 +99,13 @@ public class GestoreClienti : MonoBehaviour
         if (prossimoArrivo > 0f) return;
 
         // Un po' di variazione, così gli arrivi non sembrano a orologio
-        prossimoArrivo = (oraDiPunta ? intervalloPunta : intervalloNormale) * MoltiplicatoreAttesa * Random.Range(0.7f, 1.3f);
+        prossimoArrivo = (oraDiPunta ? intervalloPunta : intervalloNormale) * MoltiplicatoreAttesa * listino.MoltiplicatoreAttesa * Random.Range(0.7f, 1.3f);
         if (fila.Count < postiInFila) CreaCliente();
     }
 
     // ---------- Passanti ----------
+
+    private void Awake() => listino = GetComponent<Listino>();
 
     private void Start()
     {
@@ -169,7 +172,7 @@ public class GestoreClienti : MonoBehaviour
         if (cliente == null) return;
 
         passanti.Remove(cliente);
-        cliente.Prepara(this, OrdineCasuale());
+        cliente.Prepara(this);
 
         tutti.RemoveAll(c => c == null); // Toglie chi è già uscito
         tutti.Add(cliente);
@@ -177,7 +180,12 @@ public class GestoreClienti : MonoBehaviour
         AggiornaFila();
     }
 
-    private Ordine OrdineCasuale()
+    /// <summary>Un ordine tra ciò che il locale può preparare adesso.</summary>
+    public Ordine NuovoOrdine() => listino.NuovoOrdine(IngredientiCasuali());
+
+    public bool Esaurito(Piatto p) => listino.Esaurito(p);
+
+    private List<Ingrediente> IngredientiCasuali()
     {
         List<Ingrediente> scelti = new List<Ingrediente>();
         List<Ingrediente> contorni = new List<Ingrediente>();
@@ -203,7 +211,7 @@ public class GestoreClienti : MonoBehaviour
             contorni.RemoveAt(indice);
         }
 
-        return new Ordine(scelti);
+        return scelti;
     }
 
     private void AggiornaFila()

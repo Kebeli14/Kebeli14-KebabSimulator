@@ -835,6 +835,7 @@ GameObject:
   - component: {fileID: 7624285294929349093}
   - component: {fileID: 7355785935256704539}
   - component: {fileID: 646577610334828939}
+  - component: {fileID: 7098247072975360464}
   m_Layer: 0
   m_Name: Cliente
   m_TagString: Untagged
@@ -918,6 +919,8 @@ MonoBehaviour:
   secondiPazienza: 300
   caloInFila: 0.25
   recuperoOrdine: 0.3
+  secondiMinimiPasto: 25
+  secondiMassimiPasto: 40
 --- !u!114 &7355785935256704539
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -975,6 +978,8 @@ MonoBehaviour:
   capelliLunghi: {fileID: 8878326654700833917}
   berretto: {fileID: 8232000053453016976}
   barba: {fileID: 7140168594767312954}
+  divisa: 0
+  coloreDivisa: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &646577610334828939
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1001,6 +1006,25 @@ MonoBehaviour:
   lunghezzaFalcata: 1.35
   aperturaGambe: 24
   aperturaBraccia: 20
+  secondiTraMorsi: 4
+--- !u!114 &7098247072975360464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3013208088653307228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cb243fae5524eb49a00caaf944019a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IndicatorePazienza
+  materiale: {fileID: 2100000, guid: cdb7004682b93f74c958ec419431743a, type: 2}
+  altezza: 2.12
+  grandezza: 1
+  contento: {r: 0.25, g: 0.82, b: 0.32, a: 1}
+  incerto: {r: 1, g: 0.8, b: 0.15, a: 1}
+  arrabbiato: {r: 0.95, g: 0.2, b: 0.14, a: 1}
 --- !u!1 &3067603767039547916
 GameObject:
   m_ObjectHideFlags: 0

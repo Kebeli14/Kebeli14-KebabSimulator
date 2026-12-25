@@ -70,7 +70,7 @@ public static class PreparaNegozio
         return icona;
     }
 
-    private static Prodotto CreaProdotto(string codice, string nome, string unita, int prezzo, int quantita, Color colore)
+    public static Prodotto CreaProdotto(string codice, string nome, string unita, int prezzo, int quantita, Color colore)
     {
         string percorso = $"{CartellaProdotti}/{codice}.asset";
         Prodotto prodotto = AssetDatabase.LoadAssetAtPath<Prodotto>(percorso);
@@ -287,9 +287,9 @@ public static class PreparaNegozio
         InterfacciaNegozio negozio = canvas.GetComponent<InterfacciaNegozio>();
         if (negozio != null)
         {
-            if (new SerializedObject(negozio).FindProperty("schedaGestione").objectReferenceValue != null) return negozio;
+            if (new SerializedObject(negozio).FindProperty("schedaMenu").objectReferenceValue != null) return negozio;
 
-            // Schermata vecchia, senza la scheda di gestione: va rifatta
+            // Schermata vecchia, senza la scheda del menu: va rifatta
             Transform vecchia = canvas.transform.Find("Negozio");
             if (vecchia != null) Undo.DestroyObjectImmediate(vecchia.gameObject);
             Undo.DestroyObjectImmediate(negozio);
@@ -304,17 +304,20 @@ public static class PreparaNegozio
         pannello.AddComponent<Image>().color = new Color(0.09f, 0.12f, 0.15f, 0.97f);
         Transform p = pannello.transform;
 
-        Button merce = CreaBottone(p, "Scheda merce", altoSinistra, new Vector2(30f, -20f), new Vector2(140f, 40f), "Merce", new Color(0.2f, 0.4f, 0.6f));
-        Button arredi = CreaBottone(p, "Scheda arredi", altoSinistra, new Vector2(180f, -20f), new Vector2(140f, 40f), "Arredi", new Color(0.2f, 0.4f, 0.6f));
-        Button finiture = CreaBottone(p, "Scheda finiture", altoSinistra, new Vector2(330f, -20f), new Vector2(210f, 40f), "Muri e pavimenti", new Color(0.2f, 0.4f, 0.6f));
-        Button gestione = CreaBottone(p, "Scheda gestione", altoSinistra, new Vector2(550f, -20f), new Vector2(140f, 40f), "Gestione", new Color(0.2f, 0.4f, 0.6f));
-        Text saldo = PreparaClienti.Testo(p, "Saldo", Vector2.one, new Vector2(-30f, -20f), new Vector2(310f, 40f), 17, TextAnchor.MiddleRight);
+        Button merce = CreaBottone(p, "Scheda merce", altoSinistra, new Vector2(30f, -20f), new Vector2(110f, 40f), "Merce", new Color(0.2f, 0.4f, 0.6f));
+        Button arredi = CreaBottone(p, "Scheda arredi", altoSinistra, new Vector2(148f, -20f), new Vector2(110f, 40f), "Arredi", new Color(0.2f, 0.4f, 0.6f));
+        Button finiture = CreaBottone(p, "Scheda finiture", altoSinistra, new Vector2(384f, -20f), new Vector2(190f, 40f), "Muri e pavimenti", new Color(0.2f, 0.4f, 0.6f));
+        Button menu = CreaBottone(p, "Scheda menu", altoSinistra, new Vector2(266f, -20f), new Vector2(110f, 40f), "Menu", new Color(0.2f, 0.4f, 0.6f));
+        Button gestione = CreaBottone(p, "Scheda gestione", altoSinistra, new Vector2(582f, -20f), new Vector2(120f, 40f), "Gestione", new Color(0.2f, 0.4f, 0.6f));
+        Text saldo = PreparaClienti.Testo(p, "Saldo", Vector2.one, new Vector2(-30f, -20f), new Vector2(300f, 40f), 17, TextAnchor.MiddleRight);
 
         Transform schedaMerce = CreaScheda(p, "Merce");
         Transform schedaArredi = CreaScheda(p, "Arredi");
         Transform schedaFiniture = CreaScheda(p, "Finiture");
         Transform schedaGestione = CreaScheda(p, "Gestione");
         CreaGestione(schedaGestione, consegne.gameObject);
+        Transform schedaMenu = CreaScheda(p, "Menu");
+        CreaMenu(schedaMenu, consegne.GetComponent<Listino>());
         CartaProdotto cartaProdotto = CreaCartaProdotto(CreaGriglia(schedaMerce, new Vector2(235f, 236f), 4));
         CartaArredo cartaArredo = CreaCartaArredo(CreaGriglia(schedaArredi, new Vector2(186f, 236f), 5), "Piazza");
         CartaArredo cartaFinitura = CreaCartaArredo(CreaGriglia(schedaFiniture, new Vector2(186f, 236f), 5), "Usa");
@@ -340,6 +343,8 @@ public static class PreparaNegozio
         PreparaCucina.Imposta(negozio, "reputazione", consegne.GetComponent<Reputazione>());
         PreparaCucina.Imposta(negozio, "bottoneGestione", gestione);
         PreparaCucina.Imposta(negozio, "schedaGestione", schedaGestione.gameObject);
+        PreparaCucina.Imposta(negozio, "bottoneMenu", menu);
+        PreparaCucina.Imposta(negozio, "schedaMenu", schedaMenu.gameObject);
         PreparaCucina.Imposta(negozio, "bottoneMerce", merce);
         PreparaCucina.Imposta(negozio, "bottoneArredi", arredi);
         PreparaCucina.Imposta(negozio, "schedaMerce", schedaMerce.gameObject);
@@ -352,6 +357,43 @@ public static class PreparaNegozio
         PreparaCucina.Imposta(negozio, "bottoneOrdina", ordina);
         PreparaCucina.Imposta(negozio, "bottoneChiudi", chiudi);
         return negozio;
+    }
+
+    /// <summary>Una riga per piatto: nome, prezzo con i pulsanti, giudizio e interruttore.</summary>
+    private static void CreaMenu(Transform scheda, Listino listino)
+    {
+        Vector2 altoSinistra = new Vector2(0f, 1f);
+        Color blu = new Color(0.2f, 0.4f, 0.6f);
+        GameObject go = new GameObject("Modello riga menu", typeof(RectTransform));
+        PreparaClienti.Posiziona(go, scheda, altoSinistra, new Vector2(30f, -85f), new Vector2(980f, 90f));
+        go.AddComponent<Image>().color = fondoCarta;
+        Transform t = go.transform;
+
+        Text nome = PreparaClienti.Testo(t, "Nome", altoSinistra, new Vector2(18f, -8f), new Vector2(380f, 30f), 22, TextAnchor.MiddleLeft);
+        nome.fontStyle = FontStyle.Bold;
+        Text dettagli = PreparaClienti.Testo(t, "Dettagli", altoSinistra, new Vector2(18f, -40f), new Vector2(400f, 46f), 16, TextAnchor.UpperLeft);
+        Button meno = CreaBottone(t, "Meno", altoSinistra, new Vector2(430f, -22f), new Vector2(46f, 46f), "-", blu);
+        Text prezzo = PreparaClienti.Testo(t, "Prezzo", altoSinistra, new Vector2(482f, -14f), new Vector2(136f, 36f), 24, TextAnchor.MiddleCenter);
+        prezzo.fontStyle = FontStyle.Bold;
+        Text giudizio = PreparaClienti.Testo(t, "Giudizio", altoSinistra, new Vector2(482f, -50f), new Vector2(136f, 24f), 16, TextAnchor.MiddleCenter);
+        Button piu = CreaBottone(t, "Piu", altoSinistra, new Vector2(624f, -22f), new Vector2(46f, 46f), "+", blu);
+        Button interruttore = CreaBottone(t, "Interruttore", altoSinistra, new Vector2(820f, -22f), new Vector2(142f, 46f), "In vendita", verde);
+
+        RigaMenu riga = go.AddComponent<RigaMenu>();
+        PreparaCucina.Imposta(riga, "testoNome", nome);
+        PreparaCucina.Imposta(riga, "testoDettagli", dettagli);
+        PreparaCucina.Imposta(riga, "testoPrezzo", prezzo);
+        PreparaCucina.Imposta(riga, "testoGiudizio", giudizio);
+        PreparaCucina.Imposta(riga, "meno", meno);
+        PreparaCucina.Imposta(riga, "piu", piu);
+        PreparaCucina.Imposta(riga, "interruttore", interruttore);
+        PreparaCucina.Imposta(riga, "testoInterruttore", interruttore.GetComponentInChildren<Text>());
+
+        Text effetto = PreparaClienti.Testo(scheda, "Effetto", altoSinistra, new Vector2(30f, -492f), new Vector2(980f, 60f), 18, TextAnchor.UpperLeft);
+        SchedaMenu menu = scheda.gameObject.AddComponent<SchedaMenu>();
+        PreparaCucina.Imposta(menu, "listino", listino);
+        PreparaCucina.Imposta(menu, "modelloRiga", riga);
+        PreparaCucina.Imposta(menu, "testoEffetto", effetto);
     }
 
     /// <summary>A sinistra reputazione e recensioni, a destra personale ed espansioni.</summary>

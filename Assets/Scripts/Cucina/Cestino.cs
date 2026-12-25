@@ -13,11 +13,21 @@ public class Cestino : MonoBehaviour, IInteragibile
         // Gli attrezzi servono sempre
         if (giocatore.OggettoInMano.TryGetComponent(out AttrezzoPulizia _)) return null;
 
+        // Il piatto di metallo resta: si butta solo la carne
+        if (giocatore.OggettoInMano.TryGetComponent(out PiattoCarne piatto)) return piatto.Porzioni > 0 ? "Butta la carne del piatto" : null;
+
         return "Butta " + giocatore.OggettoInMano.Nome;
     }
 
     public void Interagisci(Interazione giocatore)
     {
+        if (giocatore.OggettoInMano.TryGetComponent(out PiattoCarne piatto))
+        {
+            piatto.Svuota();
+            GestoreSuoni.Riproduci(Suono.Cestino, transform.position);
+            return;
+        }
+
         bool rifiuto = giocatore.OggettoInMano.ERifiuto;
         giocatore.OggettoInMano.Elimina();
         GestoreSuoni.Riproduci(rifiuto ? Suono.Sacco : Suono.Cestino, transform.position);

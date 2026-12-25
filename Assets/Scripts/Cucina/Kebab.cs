@@ -19,6 +19,10 @@ public class Kebab : MonoBehaviour, IStatoOggetto
 
     private static readonly int ProprietaColore = Shader.PropertyToID("_BaseColor");
 
+    private const float DistanzaPreparazione = 1.7f; // Quanto può essere lontana la vaschetta dalla piadina
+
+    private static readonly List<Kebab> tutti = new List<Kebab>();
+
     private readonly List<Ingrediente> ingredienti = new List<Ingrediente>();
     private OggettoRaccoglibile oggetto;
     private Renderer disegno;
@@ -34,6 +38,30 @@ public class Kebab : MonoBehaviour, IStatoOggetto
 
     /// <summary>Cottura media della carne (0 se non ce n'è).</summary>
     public float CotturaCarne => porzioniCarne > 0 ? sommaCotture / porzioniCarne : 0f;
+
+    // Serve perché nel progetto il Domain Reload è disattivato
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Azzera() => tutti.Clear();
+
+    private void OnEnable() => tutti.Add(this);
+    private void OnDisable() => tutti.Remove(this);
+
+    /// <summary>La piadina ancora aperta, appoggiata vicino a quel punto, oppure null.</summary>
+    public static Kebab Appoggiato(Vector3 vicinoA)
+    {
+        Kebab scelto = null;
+        float migliore = DistanzaPreparazione;
+        foreach (Kebab k in tutti)
+        {
+            // Quelle in mano a cuoco e clienti hanno OggettoRaccoglibile spento
+            if (k.Incartato || !k.oggetto.enabled || k.oggetto.InMano) continue;
+            float d = Vector3.Distance(k.transform.position, vicinoA);
+            if (d >= migliore) continue;
+            migliore = d;
+            scelto = k;
+        }
+        return scelto;
+    }
 
     private void Awake()
     {
@@ -79,7 +107,13 @@ public class Kebab : MonoBehaviour, IStatoOggetto
         if (Incartato || Vuoto) return;
         Incartato = true;
         GestoreSuoni.Riproduci(Suono.Carta, transform.position);
+        float sotto = transform.position.y - scalaAperta.y;
         Aggiorna();
+
+        // Incartato sul piano: si arrotola lì dov'è, già sdraiato
+        if (!oggetto.enabled || oggetto.InMano) return;
+        Vector3 posto = new Vector3(transform.position.x, sotto + oggetto.MezzaMisuraDaPosato.y + 0.002f, transform.position.z);
+        oggetto.TornaLibero(posto, oggetto.RotazioneDaPosato(Quaternion.Euler(0f, transform.eulerAngles.y, 0f)));
     }
 
     // ---------- Aspetto ----------

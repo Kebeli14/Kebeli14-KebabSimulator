@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 338f7405aa864c84792b6afc26085fa7, type: 3}
+  m_Name: patatine
+  m_EditorClassIdentifier: Assembly-CSharp::Piatto
+  codice: patatine
+  nome: Patatine
+  prezzoConsigliato: 300
+  principale: 0
+  richiesta: 0.4
+  prodotto: {fileID: 11400000, guid: 7d45065d315c4d84eba22da6b37a6e8e, type: 2}
+  prefab: {fileID: 7308980666866830386, guid: 2013146cc244c7642aebae08aadf3cb7, type: 3}
+  mobile: Congelatore
+  secondiCottura: 20

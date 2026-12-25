@@ -5,7 +5,7 @@ using UnityEngine;
 /// Va sulla carne dello spiedo. La carne gira e cuoce solo lo strato esterno:
 /// ogni strato dà alcune porzioni, poi sotto compare carne ancora cruda.
 /// </summary>
-public class Girarrosto : MonoBehaviour, IInteragibile, IInformazione, IScorta, ISalvabile, IUsaIdArredo
+public class Girarrosto : MonoBehaviour, IInteragibile, IInformazione, IRifornibile, ISalvabile, IUsaIdArredo
 {
     [Header("Collegamenti")]
     [SerializeField] private Ingrediente carne;
@@ -38,6 +38,7 @@ public class Girarrosto : MonoBehaviour, IInteragibile, IInformazione, IScorta, 
 
     // Quanto resta sottile la carne quando sta per finire (1 = dimensione piena)
     private const float SpessoreMinimo = 0.35f;
+    private const float CotturaSorvegliata = 1.2f;
 
     private static readonly int ProprietaColore = Shader.PropertyToID("_BaseColor");
     private static readonly Color resistenzaFredda = new Color(0.22f, 0.2f, 0.2f);
@@ -61,6 +62,8 @@ public class Girarrosto : MonoBehaviour, IInteragibile, IInformazione, IScorta, 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Azzera() => tutti.Clear();
 
+    public static IReadOnlyList<Girarrosto> Tutti => tutti;
+
     /// <summary>Vero se almeno un girarrosto con la carne è rimasto acceso.</summary>
     public static bool QualcunoAcceso => tutti.Exists(g => g.Acceso && g.porzioniRimaste > 0);
 
@@ -82,9 +85,18 @@ public class Girarrosto : MonoBehaviour, IInteragibile, IInformazione, IScorta, 
     public Prodotto Prodotto => prodotto;
     public int Quantita => porzioniRimaste;
 
-    public string Informazione => porzioniRimaste == 0
-        ? "Carne finita: ordinala al computer"
-        : "Carne: " + porzioniRimaste + " porzioni, " + Cottura.Descrivi(cottura) + (Acceso ? "" : " (girarrosto spento)");
+    public string Informazione
+    {
+        get
+        {
+            if (porzioniRimaste == 0) return "Carne finita: ordinala al computer";
+            string testo = "Carne: " + porzioniRimaste + " porzioni, " + Cottura.Descrivi(cottura) + (Acceso ? "" : " (girarrosto spento)");
+            PiattoCarne piatto = PiattoCarne.InMano;
+            if (piatto == null) return testo + "\nPer tagliarla serve il piatto di metallo";
+            if (piatto.Pieno) return testo + "\nIl piatto è pieno";
+            return testo + "\n[Click] Tieni premuto e passa la lama su e giù" + (TaglioCarne.Avanzamento > 0f ? "  " + Mathf.FloorToInt(TaglioCarne.Avanzamento * 100f) + "%" : "");
+        }
+    }
 
     /// <summary>Accende o spegne. Chiamato dall'interruttore.</summary>
     public void Commuta()
@@ -122,7 +134,8 @@ public class Girarrosto : MonoBehaviour, IInteragibile, IInformazione, IScorta, 
 
         if (porzioniRimaste == 0) return;
 
-        cottura = Mathf.Min(cottura + calore * Time.deltaTime / secondiCottura, Cottura.Massima);
+        float massimo = Sorvegliato ? CotturaSorvegliata : Cottura.Massima;
+        cottura = Mathf.Max(cottura, Mathf.Min(cottura + calore * Time.deltaTime / secondiCottura, massimo));
         blocco.SetColor(ProprietaColore, Cottura.Colore(cottura));
         disegno.SetPropertyBlock(blocco);
     }
@@ -156,14 +169,10 @@ public class Girarrosto : MonoBehaviour, IInteragibile, IInformazione, IScorta, 
         Scatola scatola = giocatore.ScatolaInMano;
         if (scatola != null)
         {
-            bool adatta = porzioniRimaste == 0 && !scatola.Vuota && scatola.Prodotto == prodotto;
-            return adatta ? "Monta il nuovo spiedo" : null;
+            return PuoRicevere(scatola) ? "Monta il nuovo spiedo" : null;
         }
 
         if (porzioniRimaste == 0) return null;
-
-        Kebab kebab = giocatore.KebabInMano;
-        if (kebab != null && kebab.PuoAggiungere(carne)) return "Taglia la carne (" + Cottura.Descrivi(cottura) + ")";
 
         // A mani vuote si può solo buttare lo strato bruciato
         if (!giocatore.HaOggettoInMano && Cottura.EBruciata(cottura)) return "Scarta lo strato bruciato";
@@ -175,14 +184,7 @@ public class Girarrosto : MonoBehaviour, IInteragibile, IInformazione, IScorta, 
     {
         if (giocatore.ScatolaInMano != null)
         {
-            porzioniRimaste = giocatore.ScatolaInMano.Preleva(porzioniTotali);
-            GestoreSuoni.Riproduci(Suono.PiazzaMobile, transform.position);
-            NuovoStrato();
-        }
-        else if (giocatore.KebabInMano != null)
-        {
-            giocatore.KebabInMano.Aggiungi(carne, cottura);
-            TogliPorzioni(1);
+            Rifornisci(giocatore.ScatolaInMano);
         }
         else
         {
@@ -193,15 +195,32 @@ public class Girarrosto : MonoBehaviour, IInteragibile, IInformazione, IScorta, 
         AggiornaDimensione();
     }
 
-    // ---------- Usato dal cuoco ----------
+    // ---------- Taglio e rifornimento ----------
+
+    public bool ScortaBassa => porzioniRimaste == 0;
+    public bool PuoRicevere(Scatola scatola) => porzioniRimaste == 0 && !scatola.Vuota && scatola.Prodotto == prodotto;
+
+    public void Rifornisci(Scatola scatola)
+    {
+        porzioniRimaste = scatola.Preleva(porzioniTotali);
+        GestoreSuoni.Riproduci(Suono.PiazzaMobile, transform.position);
+        NuovoStrato();
+        AggiornaDimensione();
+    }
 
     public float CotturaAttuale => cottura;
 
-    /// <summary>Mette una porzione sulla piadina. Restituisce false se non si può.</summary>
-    public bool Taglia(Kebab kebab)
+    /// <summary>Metri di carne dall'alto in basso.</summary>
+    public float AltezzaCarne => transform.lossyScale.y * 2f;
+
+    /// <summary>Lo segna il cuoco: finché c'è lui la fiamma resta bassa e la carne non brucia.</summary>
+    public bool Sorvegliato { get; set; }
+
+    /// <summary>Toglie una porzione, per il piatto. Restituisce false se la carne è finita.</summary>
+    public bool TagliaPorzione(out float quantoCotta)
     {
-        if (porzioniRimaste == 0 || !kebab.PuoAggiungere(carne)) return false;
-        kebab.Aggiungi(carne, cottura);
+        quantoCotta = cottura;
+        if (porzioniRimaste == 0) return false;
         TogliPorzioni(1);
         AggiornaDimensione();
         return true;
@@ -252,6 +271,7 @@ public class Girarrosto : MonoBehaviour, IInteragibile, IInformazione, IScorta, 
     public void Carica(DatiSalvataggio dati)
     {
         DatiGirarrosto mio = dati.girarrosti.Find(g => g.id == id);
+        Sorvegliato = false;
         if (mio == null) return;
 
         cottura = mio.cottura;

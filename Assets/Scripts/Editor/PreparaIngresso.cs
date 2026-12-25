@@ -201,7 +201,7 @@ public static class PreparaIngresso
         return t.gameObject;
     }
 
-    private static Material MaterialeTelaio() => PreparaCucina.CreaMateriale("Telaio", new Color(0.13f, 0.14f, 0.15f));
+    public static Material MaterialeTelaio() => PreparaCucina.CreaMateriale("Telaio", new Color(0.13f, 0.14f, 0.15f));
 
     public static Material MaterialeVetro()
     {

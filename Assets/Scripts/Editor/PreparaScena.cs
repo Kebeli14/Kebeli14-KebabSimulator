@@ -16,7 +16,7 @@ public static class PreparaScena
 {
     private const string TagRaccoglibile = "Raccoglibile";
     /// <summary>Da aumentare ogni volta che il comando aggiunge qualcosa alla scena.</summary>
-    public const int Versione = 10;
+    public const int Versione = 14;
 
     private const string VoceMenu = "Kebab Simulator/Prepara scena";
 
@@ -39,14 +39,17 @@ public static class PreparaScena
         ModalitaArredo modalita = PreparaArredi.Esegui(catalogo);
         ModalitaPittura pittura = PreparaRistrutturazione.Esegui(catalogo);
         PreparaProgressione.PreparaComponenti(catalogo);
+        PreparaPiatti.Esegui(catalogo);
         PreparaCitta.Esegui();
         PreparaProgressione.CreaSala();
+        PreparaProgressione.CreaPortaGiardino();
         PreparaNegozio.Esegui(catalogo, modalita, pittura);
         PreparaArredi.RendiSpostabili();
         PreparaTavoli.Esegui(catalogo);
         PreparaFrigo.Esegui(catalogo);
         PreparaRistrutturazione.PreparaSporco(catalogo);
         PreparaProgressione.Collega();
+        PreparaIndicatori.Esegui();
         PreparaMenu.Esegui();
         PreparaSuoni.Esegui(catalogo);
         AssetDatabase.SaveAssets();

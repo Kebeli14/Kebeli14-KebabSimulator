@@ -20,6 +20,9 @@ public abstract class Espansione : MonoBehaviour, ISalvabile, ICaricaPerPrimo
     [Tooltip("Visibile dopo l'acquisto.")]
     [SerializeField] private GameObject sbloccato;
 
+    [Tooltip("Pezzi del locale che spariscono con l'acquisto, per esempio un muro da aprire.")]
+    [SerializeField] private GameObject[] altriBloccati;
+
     [Header("Acquisto")]
     [Tooltip("Prezzo in centesimi.")]
     [SerializeField, Min(0)] private int prezzo = 30000;
@@ -45,6 +48,8 @@ public abstract class Espansione : MonoBehaviour, ISalvabile, ICaricaPerPrimo
         if (bloccato != null) bloccato.SetActive(!comprata);
         if (sbloccato != null) sbloccato.SetActive(comprata);
         if (area != null) area.enabled = comprata;
+        if (altriBloccati == null) return;
+        foreach (GameObject g in altriBloccati) if (g != null) g.SetActive(!comprata);
     }
 
     public void Compra()

@@ -5,7 +5,7 @@ using UnityEngine;
 /// Gestisce quantità, rifornimento dalle scatole e salvataggio: le classi figlie
 /// dicono solo cosa succede quando il giocatore le usa.
 /// </summary>
-public abstract class Postazione : MonoBehaviour, IInteragibile, IInformazione, IScorta, ISalvabile
+public abstract class Postazione : MonoBehaviour, IInteragibile, IInformazione, IRifornibile, ISalvabile
 {
     [Header("Scorta")]
     [SerializeField] private Prodotto prodotto;
@@ -18,12 +18,15 @@ public abstract class Postazione : MonoBehaviour, IInteragibile, IInformazione, 
 
     public Prodotto Prodotto => prodotto;
     public int Quantita { get; private set; }
+    public bool ScortaBassa => Quantita <= capacita / 2; // Ci sta una scatola intera
 
     /// <summary>Testo dell'azione possibile, o null. Chiamato solo se c'è scorta.</summary>
     protected abstract string Azione(Interazione giocatore);
 
     /// <summary>Esegue l'azione. La scorta viene scalata di uno subito dopo.</summary>
     protected abstract void Esegui(Interazione giocatore);
+
+    protected void AssegnaId(string nuovo) => id = nuovo;
 
     protected virtual void Awake() => ImpostaQuantita(quantitaIniziale);
 
@@ -75,7 +78,7 @@ public abstract class Postazione : MonoBehaviour, IInteragibile, IInformazione, 
     public string Suggerimento(Interazione giocatore)
     {
         Scatola scatola = giocatore.ScatolaInMano;
-        if (scatola != null) return PuoRifornire(scatola) ? "Riempi " + prodotto.nome : null;
+        if (scatola != null) return PuoRicevere(scatola) ? "Riempi " + prodotto.nome : null;
 
         return Quantita > 0 ? Azione(giocatore) : null;
     }
@@ -85,9 +88,7 @@ public abstract class Postazione : MonoBehaviour, IInteragibile, IInformazione, 
         Scatola scatola = giocatore.ScatolaInMano;
         if (scatola != null)
         {
-            // Ciò che non ci sta rimane nella scatola
-            ImpostaQuantita(Quantita + scatola.Preleva(capacita - Quantita));
-            GestoreSuoni.Riproduci(Suono.Riempi, transform.position);
+            Rifornisci(scatola);
             return;
         }
 
@@ -95,7 +96,14 @@ public abstract class Postazione : MonoBehaviour, IInteragibile, IInformazione, 
         ImpostaQuantita(Quantita - 1);
     }
 
-    private bool PuoRifornire(Scatola scatola)
+    /// <summary>Ciò che non ci sta rimane nella scatola.</summary>
+    public void Rifornisci(Scatola scatola)
+    {
+        ImpostaQuantita(Quantita + scatola.Preleva(capacita - Quantita));
+        GestoreSuoni.Riproduci(Suono.Riempi, transform.position);
+    }
+
+    public bool PuoRicevere(Scatola scatola)
     {
         return prodotto != null && !scatola.Vuota && scatola.Prodotto == prodotto && Quantita < capacita;
     }

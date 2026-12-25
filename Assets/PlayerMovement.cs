@@ -19,7 +19,19 @@ public class PlayerMovement : MonoBehaviour, ISalvabile
     private const float DistanzaPassi = 1.7f; // Metri tra un passo e l'altro
     private float metriDalPasso;
 
-    private void Awake() => controller = GetComponent<CharacterController>();
+    /// <summary>Il giocatore in scena, oppure null.</summary>
+    public static PlayerMovement Attuale { get; private set; }
+    public CharacterController Controller => controller;
+
+    // Serve perché nel progetto il Domain Reload è disattivato
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Azzera() => Attuale = null;
+
+    private void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+        Attuale = this;
+    }
 
     private void OnEnable() => GestoreSalvataggio.Registra(this);
     private void OnDisable() => GestoreSalvataggio.Rimuovi(this);

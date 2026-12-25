@@ -29,10 +29,12 @@ public class InterfacciaNegozio : MonoBehaviour
     [SerializeField] private Button bottoneArredi;
     [SerializeField] private Button bottoneFiniture;
     [SerializeField] private Button bottoneGestione;
+    [SerializeField] private Button bottoneMenu;
     [SerializeField] private GameObject schedaMerce;
     [SerializeField] private GameObject schedaArredi;
     [SerializeField] private GameObject schedaFiniture;
     [SerializeField] private GameObject schedaGestione;
+    [SerializeField] private GameObject schedaMenu;
 
     [Tooltip("Modelli da copiare: la griglia li dispone da sola.")]
     [SerializeField] private CartaProdotto modelloProdotto;
@@ -50,7 +52,8 @@ public class InterfacciaNegozio : MonoBehaviour
     /// <summary>Falso se la schermata è di una versione precedente e le mancano dei pezzi.</summary>
     private bool Completa => modelloProdotto != null && modelloArredo != null && modelloFinitura != null
                              && bottoneFiniture != null && schedaFiniture != null && modalitaPittura != null
-                             && bottoneGestione != null && schedaGestione != null && reputazione != null;
+                             && bottoneGestione != null && schedaGestione != null && reputazione != null
+                             && bottoneMenu != null && schedaMenu != null;
 
     private void Start()
     {
@@ -65,6 +68,7 @@ public class InterfacciaNegozio : MonoBehaviour
         bottoneArredi.onClick.AddListener(() => MostraScheda(schedaArredi));
         bottoneFiniture.onClick.AddListener(() => MostraScheda(schedaFiniture));
         bottoneGestione.onClick.AddListener(() => MostraScheda(schedaGestione));
+        bottoneMenu.onClick.AddListener(() => MostraScheda(schedaMenu));
         MostraScheda(schedaMerce);
 
         // Click udibile su ogni pulsante, tranne Ordina che ha il suo suono
@@ -116,10 +120,12 @@ public class InterfacciaNegozio : MonoBehaviour
         schedaArredi.SetActive(scelta == schedaArredi);
         schedaFiniture.SetActive(scelta == schedaFiniture);
         schedaGestione.SetActive(scelta == schedaGestione);
+        schedaMenu.SetActive(scelta == schedaMenu);
         bottoneMerce.interactable = scelta != schedaMerce;
         bottoneArredi.interactable = scelta != schedaArredi;
         bottoneFiniture.interactable = scelta != schedaFiniture;
         bottoneGestione.interactable = scelta != schedaGestione;
+        bottoneMenu.interactable = scelta != schedaMenu;
     }
 
     private void Rinnova(Finitura finitura)

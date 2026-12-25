@@ -1,6 +1,6 @@
 /// <summary>
 /// Giardino accanto al locale. All'inizio è chiuso e incolto: si compra dal cancello con E
-/// o dal computer, poi si arreda come il locale e i clienti ci possono mangiare.
+/// o dal computer, poi si arreda come il locale e i clienti ci possono mangiare. Con l'acquisto si apre anche una porta dal locale.
 /// </summary>
 public class Giardino : Espansione, IInteragibile
 {

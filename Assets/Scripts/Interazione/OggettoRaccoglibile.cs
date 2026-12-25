@@ -112,6 +112,7 @@ public class OggettoRaccoglibile : MonoBehaviour, IInteragibile, ISalvabile
         if (!CreatoInGioco) GestoreSalvataggio.SegnaEliminato(id);
         enabled = false; // OnDisable lo toglie dai salvataggi e libera la mano del giocatore
 
+        rb.interpolation = RigidbodyInterpolation.None; // Altrimenti la fisica lo trascina indietro rispetto alla mano
         rb.isKinematic = true;
         AttivaCollider(false);
         transform.SetParent(mano, false);
@@ -119,12 +120,17 @@ public class OggettoRaccoglibile : MonoBehaviour, IInteragibile, ISalvabile
         transform.localRotation = rotazione;
     }
 
-    /// <summary>Il contrario di CediA: torna un oggetto normale, posato nel punto indicato.</summary>
-    public void TornaLibero(Vector3 posizione, Quaternion rotazione)
+    /// <summary>
+    /// Il contrario di CediA: torna un oggetto normale, posato nel punto indicato. Resta fermo
+    /// lì, senza fisica, finché qualcuno non lo prende: così non può cadere né girarsi.
+    /// Con fermo = false invece può cadere, come quando lo posa il giocatore.
+    /// </summary>
+    public void TornaLibero(Vector3 posizione, Quaternion rotazione, bool fermo = true)
     {
         transform.SetParent(null, false); // Senza ereditare la scala di chi lo teneva
         enabled = true;
         Sposta(posizione, rotazione);
+        rb.isKinematic = fermo;
     }
 
     /// <summary>Toglie l'oggetto dalla scena senza registrarlo come eliminato.</summary>
@@ -138,10 +144,33 @@ public class OggettoRaccoglibile : MonoBehaviour, IInteragibile, ISalvabile
 
     public string Suggerimento(Interazione giocatore)
     {
-        return portatore == null && !giocatore.HaOggettoInMano ? "Raccogli " + Nome : null;
+        if (portatore != null) return null;
+        if (!giocatore.HaOggettoInMano) return "Raccogli " + Nome;
+        return DaVersare(giocatore) != null ? "Versa la carne sulla piadina" : null;
     }
 
-    public void Interagisci(Interazione giocatore) => giocatore.Prendi(this);
+    public void Interagisci(Interazione giocatore)
+    {
+        PiattoCarne piatto = DaVersare(giocatore);
+        if (piatto != null) piatto.Versa(GetComponent<Kebab>());
+        else giocatore.Prendi(this);
+    }
+
+    /// <summary>Il piatto del giocatore, se questa è una piadina su cui può versare la carne.</summary>
+    private PiattoCarne DaVersare(Interazione giocatore)
+    {
+        PiattoCarne piatto = PiattoCarne.InMano;
+        return giocatore.HaOggettoInMano && piatto != null && TryGetComponent(out Kebab k) && piatto.PuoVersare(k) ? piatto : null;
+    }
+
+    /// <summary>Come va appoggiato: il kebab incartato sdraiato, perché in piedi cadrebbe.</summary>
+    public Quaternion RotazioneDaPosato(Quaternion direzione)
+    {
+        return TryGetComponent(out Kebab k) && k.Incartato ? direzione * Quaternion.Euler(90f, 0f, 0f) : direzione;
+    }
+
+    /// <summary>Metà dell'ingombro una volta posato da RotazioneDaPosato.</summary>
+    public Vector3 MezzaMisuraDaPosato => TryGetComponent(out Pietanza p) ? p.MezzaMisura : new Vector3(0.055f, 0.055f, 0.14f);
 
     /// <summary>Attacca l'oggetto alla mano. Chiamato da Interazione.</summary>
     public void AttaccaA(Interazione giocatore, Transform mano)
@@ -168,13 +197,18 @@ public class OggettoRaccoglibile : MonoBehaviour, IInteragibile, ISalvabile
     /// <summary>Mette l'oggetto, fermo, nel punto indicato.</summary>
     public void Sposta(Vector3 posizione, Quaternion rotazione)
     {
+        // La fisica ricorda ancora la posizione nella mano: senza questi passaggi
+        // l'oggetto può ripartire da lì, invece che dal punto in cui viene posato
+        rb.interpolation = RigidbodyInterpolation.None;
         transform.SetPositionAndRotation(posizione, rotazione);
+        rb.position = posizione;
+        rb.rotation = rotazione;
         AttivaCollider(true);
+        Physics.SyncTransforms();
 
         rb.isKinematic = false;
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
-        rb.interpolation = RigidbodyInterpolation.Interpolate;
     }
 
     private void AttivaCollider(bool attivo)
